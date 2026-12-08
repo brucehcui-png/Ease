@@ -45,9 +45,14 @@ export default function App() {
       )
       return (
         <PieceDetail key={category.id} category={category} pieceId={route.pieceId} categories={categories}
+          showDetails={!!route.details}
           onAddCategory={addCategory} onOpenPiece={openPiece} onOpenPieces={openPieces}
+          onOpenDetails={() => navigate({ name: 'piece', id: category.id, pieceId: route.pieceId, details: true })}
+          onCloseDetails={() => back({ name: 'piece', id: category.id, pieceId: route.pieceId })}
           onMissing={() => navigate({ name: 'pieces', id: category.id }, { replace: true })}
-          onBack={() => back({ name: 'pieces', id: category.id })} />
+          onBack={() => route.details
+            ? back({ name: 'piece', id: category.id, pieceId: route.pieceId })
+            : back({ name: 'pieces', id: category.id })} />
       )
     }
     default:

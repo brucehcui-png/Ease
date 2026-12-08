@@ -17,8 +17,13 @@ export interface Piece {
   photo?: Blob
   /** Key into STARTER_ART for pieces that come with the app. */
   art?: string
+  /** Free text from the Details screen. */
+  material?: string
+  care?: string
   createdAt: number
 }
+
+export type PieceChanges = Partial<Pick<Piece, 'name' | 'material' | 'care'>>
 
 /** A piece ready to show: a temporary photo URL, or its drawing. */
 export interface PieceView extends Piece {
@@ -120,5 +125,29 @@ export function usePieces(category: Category) {
     setPieces([...current, { ...piece, photoUrl: photoUrl(photo) }])
   }, [category, pieces])
 
-  return { pieces, addPiece }
+  /** Save edits to text fields (material, care…). */
+  const updatePiece = useCallback(async (id: string, changes: PieceChanges) => {
+    const current = pieces?.find(p => p.id === id)
+    if (!current) return
+    const { photoUrl: url, illustration, ...stored } = current
+    const next: Piece = { ...stored, ...changes }
+    await put(STORES.pieces, next)
+    setPieces(list => list?.map(p => (p.id === id ? { ...next, photoUrl: url, illustration } : p)) ?? null)
+  }, [pieces])
+
+  /** Replace a piece's picture with a new photo (e.g. from the camera button). */
+  const replacePhoto = useCallback(async (id: string, file: File) => {
+    const current = pieces?.find(p => p.id === id)
+    if (!current) return
+    const photo = await preparePhoto(file)
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { photoUrl: _url, illustration: _ill, art: _art, ...stored } = current
+    const next: Piece = { ...stored, photo }
+    await put(STORES.pieces, next)
+    requestPersistence()
+    const url = photoUrl(photo)
+    setPieces(list => list?.map(p => (p.id === id ? { ...next, photoUrl: url } : p)) ?? null)
+  }, [pieces])
+
+  return { pieces, addPiece, updatePiece, replacePhoto }
 }

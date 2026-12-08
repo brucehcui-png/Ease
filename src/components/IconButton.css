@@ -15,5 +15,13 @@
   --icon-fg: var(--color-tag);
 }
 
+/* Close ✕: blue circle with a light (#F1F1F9) cross, per Figma. Dims while pressed. */
+.icon-button--inverted,
+.icon-button--inverted:active {
+  --icon-bg: var(--color-ink);
+  --icon-fg: var(--color-bg);
+}
+.icon-button--inverted:active { opacity: 0.8; }
+
 .icon-button__bg { fill: var(--icon-bg); transition: fill 120ms ease; }
 .icon-button__glyph { stroke: var(--icon-fg); transition: stroke 120ms ease; }

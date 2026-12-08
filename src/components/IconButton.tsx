@@ -22,6 +22,12 @@ const ICONS = {
     // 24 × 24 Figma icon, placed at (6, 5) inside the 34px bubble as in the design.
     <path transform="translate(6 5)" d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" strokeLinecap="round" strokeLinejoin="round" />
   ),
+  // Figma "camera" (24 × 24), placed at (5, 5) in its bubble as in the Details frame.
+  camera: (
+    <path transform="translate(5 5)" d="M13.9296 4H10.0704C9.40166 4 8.7772 4.3342 8.40627 4.8906L7.59373 6.1094C7.2228 6.6658 6.59834 7 5.92963 7H5C3.89543 7 3 7.89543 3 9V18C3 19.1046 3.89543 20 5 20H19C20.1046 20 21 19.1046 21 18V9C21 7.89543 20.1046 7 19 7H18.0704C17.4017 7 16.7772 6.6658 16.4063 6.1094L15.5937 4.8906C15.2228 4.3342 14.5983 4 13.9296 4ZM15 13C15 14.6569 13.6569 16 12 16C10.3431 16 9 14.6569 9 13C9 11.3431 10.3431 10 12 10C13.6569 10 15 11.3431 15 13Z" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  // Figma "Group 160" / "x".
+  close: <path d="M11 23L23 11M11 11L23 23" strokeLinecap="round" strokeLinejoin="round" />,
   // Not in Figma: drawn to match the set (2px stroke, round caps).
   back: <path d="M19.5 10L12.5 17L19.5 24" strokeLinecap="round" strokeLinejoin="round" />,
 } satisfies Record<string, ReactNode>
@@ -36,13 +42,15 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   active?: boolean
   /** Set for on/off buttons (like the filter) so screen readers announce the state. */
   toggle?: boolean
+  /** Blue circle, light icon — the close (✕) button in Figma is drawn this way. */
+  inverted?: boolean
 }
 
-export default function IconButton({ icon, label, active = false, toggle = false, className, ...rest }: Props) {
+export default function IconButton({ icon, label, active = false, toggle = false, inverted = false, className, ...rest }: Props) {
   return (
     <button
       type="button"
-      className={['icon-button', active && 'is-active', className].filter(Boolean).join(' ')}
+      className={['icon-button', active && 'is-active', inverted && 'icon-button--inverted', className].filter(Boolean).join(' ')}
       aria-label={label}
       aria-pressed={toggle ? active : undefined}
       {...rest}

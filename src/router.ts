@@ -7,7 +7,7 @@ export type Route =
   | { name: 'wardrobe' }
   | { name: 'category'; id: string }
   | { name: 'pieces'; id: string }
-  | { name: 'piece'; id: string; pieceId: string }
+  | { name: 'piece'; id: string; pieceId: string; details?: boolean }
 
 export function pathFor(route: Route): string {
   switch (route.name) {
@@ -15,17 +15,17 @@ export function pathFor(route: Route): string {
     case 'wardrobe': return '/wardrobe'
     case 'category': return `/wardrobe/${encodeURIComponent(route.id)}`
     case 'pieces': return `/wardrobe/${encodeURIComponent(route.id)}/pieces`
-    case 'piece': return `/wardrobe/${encodeURIComponent(route.id)}/pieces/${encodeURIComponent(route.pieceId)}`
+    case 'piece': return `/wardrobe/${encodeURIComponent(route.id)}/pieces/${encodeURIComponent(route.pieceId)}${route.details ? '/details' : ''}`
   }
 }
 
 function routeFromPath(path: string): Route {
-  // /wardrobe, /wardrobe/:id, /wardrobe/:id/pieces, /wardrobe/:id/pieces/:pieceId
-  const m = path.match(/^\/wardrobe(?:\/([^/]+)(\/pieces(?:\/([^/]+))?)?)?\/?$/)
+  // /wardrobe, /wardrobe/:id, /wardrobe/:id/pieces, /wardrobe/:id/pieces/:pieceId[/details]
+  const m = path.match(/^\/wardrobe(?:\/([^/]+)(\/pieces(?:\/([^/]+)(\/details)?)?)?)?\/?$/)
   if (!m) return { name: 'home' }
   if (!m[1]) return { name: 'wardrobe' }
   const id = decodeURIComponent(m[1])
-  if (m[3]) return { name: 'piece', id, pieceId: decodeURIComponent(m[3]) }
+  if (m[3]) return { name: 'piece', id, pieceId: decodeURIComponent(m[3]), details: !!m[4] }
   return m[2] ? { name: 'pieces', id } : { name: 'category', id }
 }
 

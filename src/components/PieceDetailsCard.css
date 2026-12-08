@@ -1,0 +1,87 @@
+/* Piece details — Figma frame 83:1622 (390 × 844). Card is 358 × 628. */
+
+.details-card {
+  position: relative;
+  margin-top: 38px;
+  min-height: 628px;
+  padding: 92px 0 15px;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.details-card__close {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+}
+
+.details-card__art {
+  width: 244px;
+  height: 244px;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+}
+
+.details-card__photo {
+  max-width: 244px;
+  max-height: 244px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.details-card__fields {
+  margin: 57px 0 0;
+  padding: 0 40px 0 73px;
+  display: flex;
+  flex-direction: column;
+  gap: 29px;
+}
+
+.details-card__field dt {
+  color: var(--color-text);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.details-card__field dd { margin: -2px 0 0; overflow: hidden; }
+
+/* Looks like plain text until tapped. iPhone Safari zooms the page into any
+   field under 16px, so it's set at 16px and scaled to the design's 13px. */
+.details-card__input {
+  width: calc(100% / 0.8125);
+  transform: scale(0.8125);
+  transform-origin: left top;
+  margin-bottom: calc(-16px * 1.5 * (1 - 0.8125));
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  background: none;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.details-card__input::placeholder { color: var(--color-text); opacity: 0.45; }
+.details-card__input:focus { outline: none; border-bottom-color: var(--color-ink); }
+
+.details-card__error {
+  margin: 16px 40px 0 73px;
+  color: #b3261e;
+  font-family: var(--font-serif);
+  font-size: 14px;
+}
+
+.details-card__camera {
+  margin: auto auto 0;
+}
+
+.details-card__camera:disabled { opacity: 0.5; }

@@ -1,5 +1,6 @@
 /* Fallbacks for the design fonts (Adelle Mono, Ogg Text), which are commercial.
    If you have licenses, add their @font-face rules here and they'll be used first. */
+@import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/600.css';
 @import '@fontsource/newsreader/400.css';
 
