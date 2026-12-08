@@ -28,6 +28,8 @@ const ICONS = {
   ),
   // Figma "Group 160" / "x".
   close: <path d="M11 23L23 11M11 11L23 23" strokeLinecap="round" strokeLinejoin="round" />,
+  // Not in Figma: switch front/back camera, drawn to match the set.
+  flip: <path d="M10 15a7 7 0 0 1 12.4-3.6L24 13M24 19a7 7 0 0 1-12.4 3.6L10 21M24 8v5h-5M10 26v-5h5" strokeLinecap="round" strokeLinejoin="round" />,
   // Not in Figma: drawn to match the set (2px stroke, round caps).
   back: <path d="M19.5 10L12.5 17L19.5 24" strokeLinecap="round" strokeLinejoin="round" />,
 } satisfies Record<string, ReactNode>

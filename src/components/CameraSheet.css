@@ -1,0 +1,123 @@
+/* In-app camera. Not in Figma yet: uses the app's ink, mint and type. */
+
+.camera {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: #111;
+  color: var(--color-bg);
+  padding:
+    calc(env(safe-area-inset-top, 0px) + 16px)
+    var(--gutter)
+    calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
+
+.camera__top {
+  display: grid;
+  grid-template-columns: 34px 1fr 34px;
+  align-items: center;
+  gap: 8px;
+}
+
+.camera__spacer { width: 34px; height: 34px; }
+
+.camera__title {
+  margin: 0;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-tag);
+}
+
+.camera__frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 16px 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: #000;
+}
+
+.camera__video,
+.camera__shot {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera__shot { object-fit: contain; }
+.camera__video.is-mirrored { transform: scaleX(-1); }
+.camera__video[hidden] { display: none; }
+
+.camera__note {
+  position: absolute;
+  max-width: 280px;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.camera__error {
+  margin: 0 0 12px;
+  text-align: center;
+  color: #ffb4ab;
+  font-family: var(--font-serif);
+  font-size: 15px;
+}
+
+.camera__controls {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.camera__controls:has(.camera__pill) { justify-content: center; }
+
+.camera__shutter {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-tag);
+  border: 4px solid #111;
+  box-shadow: 0 0 0 3px var(--color-tag);
+}
+
+.camera__shutter:active { transform: scale(0.94); }
+.camera__shutter:disabled { opacity: 0.4; }
+
+.camera__library {
+  width: 72px;
+  color: var(--color-bg);
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.camera__pill {
+  min-width: 140px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  background: var(--color-tag);
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.camera__pill--ghost {
+  background: transparent;
+  color: var(--color-bg);
+  box-shadow: inset 0 0 0 2px var(--color-bg);
+}
+
+.camera__pill:disabled { opacity: 0.6; }
