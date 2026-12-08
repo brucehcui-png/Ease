@@ -1,0 +1,10 @@
+/* My Wardrobe — measurements from the Figma frame (390 × 844). */
+
+.wardrobe {
+  max-width: 390px;
+  margin: 0 auto;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + 28px)
+    var(--gutter)
+    calc(env(safe-area-inset-bottom, 0px) + 32px);
+}

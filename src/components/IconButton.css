@@ -1,0 +1,19 @@
+.icon-button {
+  --icon-bg: var(--color-tag);
+  --icon-fg: var(--color-ink);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+/* Active: while pressed, or while the thing it opens is showing (Figma filter frame). */
+.icon-button:active,
+.icon-button.is-active {
+  --icon-bg: var(--color-ink);
+  --icon-fg: var(--color-tag);
+}
+
+.icon-button__bg { fill: var(--icon-bg); transition: fill 120ms ease; }
+.icon-button__glyph { stroke: var(--icon-fg); transition: stroke 120ms ease; }

@@ -1,0 +1,30 @@
+/* Pieces in a category — Figma frame 83:1354 (390 × 844). */
+
+.pieces {
+  max-width: 390px;
+  margin: 0 auto;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + 28px)
+    0
+    calc(env(safe-area-inset-bottom, 0px) + 32px);
+}
+
+.pieces > .screen-header,
+.pieces__inset {
+  margin-left: var(--gutter);
+  margin-right: var(--gutter);
+}
+
+.pieces__saving {
+  color: var(--color-ink);
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.pieces__error {
+  margin-top: 16px;
+  color: #b3261e;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 15px;
+}

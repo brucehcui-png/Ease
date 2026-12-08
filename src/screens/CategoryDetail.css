@@ -1,0 +1,77 @@
+/* Category page — measurements from the Figma frame 83:1235 (390 × 844). */
+
+.category-detail {
+  max-width: 390px;
+  margin: 0 auto;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + 28px)
+    0
+    calc(env(safe-area-inset-bottom, 0px) + 32px);
+}
+
+.category-detail > :not(.similar) {
+  margin-left: var(--gutter);
+  margin-right: var(--gutter);
+}
+
+/* The tag, enlarged */
+.big-tag {
+  margin-top: 38px;
+  height: 412px;
+  padding: 15px 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 34px;
+  background: var(--color-surface);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.big-tag__art {
+  width: 244px;
+  height: 244px;
+  display: grid;
+  place-items: center;
+}
+
+.big-tag__name {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 32px;
+  text-transform: lowercase;
+}
+
+.big-tag__actions {
+  width: 100%;
+  height: 33px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tag-button {
+  padding: 7px 30px;
+  border-radius: 5px;
+  background: #d9d9d9;
+  color: var(--color-text);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 14px;
+}
+
+.tag-button--primary {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.tag-button:active { opacity: 0.8; }
+
+/* Tag ⇄ big tag morph (View Transitions) */
+::view-transition-group(*) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

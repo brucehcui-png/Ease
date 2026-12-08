@@ -1,0 +1,127 @@
+import { useRef, useState, type FormEvent } from 'react'
+import IconButton from '../components/IconButton'
+import '../components/Dialog.css'
+import tagHole from '../assets/icons/tag-hole.svg'
+import cloudIcon from '../assets/icons/weather-cloud.svg'
+import jacket from '../assets/illustrations/jacket.svg'
+import hoodie from '../assets/illustrations/hoodie.svg'
+import jeans from '../assets/illustrations/jeans.svg'
+import { adviceFor } from '../weather/advice'
+import { toCelsius } from '../weather/types'
+import { useWeather } from '../weather/useWeather'
+import './Home.css'
+
+/** Default category illustrations shown until the wardrobe has real items. */
+const DEFAULT_OUTFIT = [
+  { id: 'outerwear', label: 'Jacket', src: jacket, width: 71, height: 71 },
+  { id: 'tops', label: 'Hoodie', src: hoodie, width: 49, height: 71 },
+  { id: 'bottoms', label: 'Jeans', src: jeans, width: 33, height: 76 },
+]
+
+export default function Home({ onViewAll }: { onViewAll: () => void }) {
+  const { state, zip, setZip, retry } = useWeather()
+  const zipDialog = useRef<HTMLDialogElement>(null)
+  const [zipOpen, setZipOpen] = useState(false)
+  const openZip = () => { zipDialog.current?.showModal(); setZipOpen(true) }
+
+  return (
+    <main className="home">
+      <header className="screen-header">
+        <IconButton icon="location" label="Change location" active={zipOpen} onClick={openZip} />
+        <h1 className="screen-header__title">Today’s weather</h1>
+        <IconButton icon="search" label="Search wardrobe" />
+      </header>
+
+      <section className="weather-tag" aria-live="polite">
+        <img className="weather-tag__hole" src={tagHole} width={25} height={25} alt="" />
+
+        {state.status === 'ready' ? (() => {
+          const w = state.weather
+          return (
+            <>
+              <div className="weather-tag__reading">
+                <img src={cloudIcon} width={118} height={77} alt={w.description} />
+                <p className="weather-tag__temp">
+                  {Math.round(w.temperatureF)}°F/{Math.round(toCelsius(w.temperatureF))}°C
+                </p>
+                <p className="weather-tag__place">{w.locationLabel}</p>
+              </div>
+              <p className="weather-tag__advice">{adviceFor(w).sentence}</p>
+            </>
+          )
+        })() : (
+          <div className="weather-tag__status">
+            {state.status === 'loading' && <p className="weather-tag__advice">Checking the sky…</p>}
+            {state.status === 'needs-location' && (
+              <>
+                <p className="weather-tag__advice">Where are you today?</p>
+                <button className="pill-button" onClick={openZip}>Enter ZIP code</button>
+              </>
+            )}
+            {state.status === 'error' && (
+              <>
+                <p className="weather-tag__advice">{state.message}</p>
+                <button className="pill-button" onClick={retry}>Try again</button>
+              </>
+            )}
+          </div>
+        )}
+      </section>
+
+      <section className="outfit" aria-labelledby="outfit-title">
+        <div className="outfit__header">
+          <h2 id="outfit-title" className="outfit__title">Recommended outfit</h2>
+          <button className="outfit__link" onClick={onViewAll}>View all</button>
+        </div>
+        <ul className="outfit__row">
+          {DEFAULT_OUTFIT.map(item => (
+            <li key={item.id}>
+              <button className="outfit__tile" aria-label={item.label}>
+                <img src={item.src} width={item.width} height={item.height} alt="" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <ZipDialog ref={zipDialog} currentZip={zip} onSave={setZip} onClose={() => setZipOpen(false)} />
+    </main>
+  )
+}
+
+function ZipDialog({ ref, currentZip, onSave, onClose }: {
+  ref: React.RefObject<HTMLDialogElement | null>
+  currentZip: string | null
+  onSave: (zip: string | null) => void
+  onClose: () => void
+}) {
+  const [value, setValue] = useState(currentZip ?? '')
+  const valid = /^\d{5}$/.test(value)
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!valid) return
+    onSave(value)
+    ref.current?.close()
+  }
+
+  return (
+    <dialog ref={ref} className="dialog" onClose={onClose} onClick={e => e.target === ref.current && ref.current?.close()}>
+      <form onSubmit={submit}>
+        <label className="dialog__label" htmlFor="zip">Your ZIP code</label>
+        <input id="zip" className="dialog__input" inputMode="numeric" autoComplete="postal-code"
+          maxLength={5} placeholder="10010" value={value}
+          onChange={e => setValue(e.target.value.replace(/\D/g, ''))} />
+        <div className="dialog__actions">
+          {currentZip && (
+            <button type="button" className="pill-button pill-button--ghost"
+              onClick={() => { onSave(null); setValue(''); ref.current?.close() }}>
+              Use my location
+            </button>
+          )}
+          <button type="submit" className="pill-button" disabled={!valid}>Save</button>
+        </div>
+      </form>
+    </dialog>
+  )
+}

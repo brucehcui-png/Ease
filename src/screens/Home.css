@@ -1,0 +1,109 @@
+/* Homepage — measurements from the Figma "Dashboard" frame (390 × 844). */
+
+.home {
+  max-width: 390px;
+  margin: 0 auto;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + 28px)
+    var(--gutter)
+    calc(env(safe-area-inset-bottom, 0px) + 32px);
+}
+
+/* Weather card, styled like a clothing tag */
+.weather-tag {
+  margin-top: 18px;
+  min-height: 452px;
+  padding: 18px 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--color-tag);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.weather-tag__reading {
+  margin-top: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.weather-tag__temp {
+  margin: 16px 0 0;
+  color: var(--color-ink);
+  font-size: 36px;
+  font-weight: 600;
+  line-height: normal;
+  text-transform: uppercase;
+}
+
+.weather-tag__place {
+  margin: 7px 0 0;
+  color: var(--color-text);
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.weather-tag__advice {
+  margin: 92px 0 0;
+  max-width: 246px;
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.weather-tag__status {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.weather-tag__status .weather-tag__advice { margin: 0; }
+
+/* Recommended outfit */
+.outfit { margin-top: 38px; }
+
+.outfit__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.outfit__title, .outfit__link {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.outfit__title { color: var(--color-text); }
+.outfit__link { color: #29281e; }
+
+.outfit__row {
+  list-style: none;
+  margin: 17px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.outfit__tile {
+  width: 100%;
+  height: 124px;
+  display: grid;
+  place-items: center;
+  background: var(--color-surface);
+  border: 1.622px solid var(--color-ink);
+  border-radius: var(--radius-tile);
+  filter: var(--shadow-tile);
+}

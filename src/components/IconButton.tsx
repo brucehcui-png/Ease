@@ -1,0 +1,56 @@
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import './IconButton.css'
+
+/*
+ * Round header icons from Figma ("Group 353" / "search"), drawn with CSS
+ * variables instead of baked-in colours so every icon shares two states:
+ *   idle   → mint circle, blue icon
+ *   active → blue circle, mint icon   (pressed, or `active` e.g. filter open)
+ * Path data is copied unchanged from the Figma SVG exports (34 × 34 frame).
+ */
+const ICONS = {
+  location: (
+    <>
+      <path d="M20 13C20 14.6569 18.6569 16 17 16C15.3431 16 14 14.6569 14 13C14 11.3431 15.3431 10 17 10C18.6569 10 20 11.3431 20 13Z" strokeMiterlimit="10" />
+      <path d="M24 13.2352C24 13.843 23.9333 14.3025 23.8929 14.5093C22.9958 18.8955 19.0538 24.9944 16.999 28C14.9441 24.9944 11.0102 18.8976 10.1091 14.5113C10.0667 14.3046 10 13.8451 10 13.2352C10 9.23953 13.1338 6 16.999 6C20.8642 6 24 9.23953 24 13.2352Z" strokeMiterlimit="10" strokeLinejoin="round" />
+    </>
+  ),
+  filter: (
+    <path d="M17 11V9M17 11C15.8954 11 15 11.8954 15 13C15 14.1046 15.8954 15 17 15M17 11C18.1046 11 19 11.8954 19 13C19 14.1046 18.1046 15 17 15M11 23C12.1046 23 13 22.1046 13 21C13 19.8954 12.1046 19 11 19M11 23C9.89543 23 9 22.1046 9 21C9 19.8954 9.89543 19 11 19M11 23V25M11 19V9M17 15V25M23 23C24.1046 23 25 22.1046 25 21C25 19.8954 24.1046 19 23 19M23 23C21.8954 23 21 22.1046 21 21C21 19.8954 21.8954 19 23 19M23 23V25M23 19V9" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  search: (
+    // 24 × 24 Figma icon, placed at (6, 5) inside the 34px bubble as in the design.
+    <path transform="translate(6 5)" d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  // Not in Figma: drawn to match the set (2px stroke, round caps).
+  back: <path d="M19.5 10L12.5 17L19.5 24" strokeLinecap="round" strokeLinejoin="round" />,
+} satisfies Record<string, ReactNode>
+
+export type IconName = keyof typeof ICONS
+
+interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
+  icon: IconName
+  /** Accessible name; the icon itself is decorative. */
+  label: string
+  /** Shows the active (blue) state, e.g. while the panel this button opens is showing. */
+  active?: boolean
+  /** Set for on/off buttons (like the filter) so screen readers announce the state. */
+  toggle?: boolean
+}
+
+export default function IconButton({ icon, label, active = false, toggle = false, className, ...rest }: Props) {
+  return (
+    <button
+      type="button"
+      className={['icon-button', active && 'is-active', className].filter(Boolean).join(' ')}
+      aria-label={label}
+      aria-pressed={toggle ? active : undefined}
+      {...rest}
+    >
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <circle className="icon-button__bg" cx="17" cy="17" r="17" />
+        <g className="icon-button__glyph" strokeWidth="2">{ICONS[icon]}</g>
+      </svg>
+    </button>
+  )
+}
