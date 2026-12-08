@@ -55,7 +55,7 @@ export default function Pieces({ category, categories, onAddCategory, onOpenPiec
           {pieces && (
             <ul className="tag-grid pieces__inset">
               {pieces.map(p => (
-                <li key={p.id}><Tag label={p.name} photoUrl={p.photoUrl} /></li>
+                <li key={p.id}><Tag label={p.name} photoUrl={p.photoUrl} illustration={p.illustration} /></li>
               ))}
               <li>
                 <button className="category-tag category-tag--add" disabled={adding}

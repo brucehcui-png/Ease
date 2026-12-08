@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { STORES, getAllByIndex, put, requestPersistence } from '../storage/db'
-import type { Category } from './categories'
+import type { Category, Illustration } from './categories'
+import jacket from '../assets/illustrations/jacket.svg'
+import truckerJacket from '../assets/illustrations/trucker-jacket.svg'
+import varsityJacket from '../assets/illustrations/varsity-jacket.svg'
 
 /** One item of clothing the user owns. */
 export interface Piece {
@@ -10,13 +13,48 @@ export interface Piece {
   name: string
   /** Its number within the category, used for the default name. */
   number: number
-  photo: Blob
+  /** The user's photo. Starter pieces have a drawing (`art`) instead. */
+  photo?: Blob
+  /** Key into STARTER_ART for pieces that come with the app. */
+  art?: string
   createdAt: number
 }
 
-/** A piece plus a temporary URL for showing its photo. */
+/** A piece ready to show: a temporary photo URL, or its drawing. */
 export interface PieceView extends Piece {
-  photoUrl: string
+  photoUrl?: string
+  illustration?: Illustration
+}
+
+/** Drawings for the starter pieces (Figma frame 83:1354), at their design size. */
+const STARTER_ART: Record<string, Illustration> = {
+  'winter-coat-1': { src: jacket, width: 107, height: 107 },
+  'winter-coat-2': { src: truckerJacket, width: 111, height: 101 },
+  'winter-coat-3': { src: varsityJacket, width: 131, height: 96 },
+}
+
+/** Pieces the wardrobe starts with, so it isn't empty on first open. */
+const STARTER_PIECES: Piece[] = [1, 2, 3].map(n => ({
+  id: `starter-winter-coat-${n}`,
+  categoryId: 'winter-coats',
+  name: `Winter coat No.${n}`,
+  number: n,
+  art: `winter-coat-${n}`,
+  createdAt: n, // oldest, so they stay first
+}))
+
+const SEEDED_KEY = 'ease.seeded.v1'
+let seeding: Promise<void> | null = null
+
+/** Add the starter pieces once. If the user removes them later, they stay removed. */
+function ensureStarterPieces(): Promise<void> {
+  seeding ??= (async () => {
+    try { if (localStorage.getItem(SEEDED_KEY)) return } catch { return }
+    // Fixed ids, so running this twice can't create duplicates.
+    for (const piece of STARTER_PIECES) await put(STORES.pieces, piece)
+    try { localStorage.setItem(SEEDED_KEY, '1') } catch { /* storage blocked */ }
+  })()
+  return seeding
 }
 
 const MAX_PHOTO_EDGE = 1200
@@ -47,10 +85,17 @@ export function usePieces(category: Category) {
 
   useEffect(() => {
     let cancelled = false
-    getAllByIndex<Piece>(STORES.pieces, 'categoryId', category.id).then(list => {
-      if (cancelled) return
-      setPieces(list.sort((a, b) => a.createdAt - b.createdAt).map(p => ({ ...p, photoUrl: photoUrl(p.photo) })))
-    }).catch(() => { if (!cancelled) setPieces([]) })
+    ensureStarterPieces()
+      .then(() => getAllByIndex<Piece>(STORES.pieces, 'categoryId', category.id))
+      .then(list => {
+        if (cancelled) return
+        setPieces(list.sort((a, b) => a.createdAt - b.createdAt).map(p => ({
+          ...p,
+          photoUrl: p.photo ? photoUrl(p.photo) : undefined,
+          illustration: p.art ? STARTER_ART[p.art] : undefined,
+        })))
+      })
+      .catch(() => { if (!cancelled) setPieces([]) })
     return () => {
       cancelled = true
       urls.current.forEach(URL.revokeObjectURL)
