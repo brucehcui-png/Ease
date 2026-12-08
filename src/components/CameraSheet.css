@@ -77,11 +77,9 @@
   height: 76px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 16px;
 }
-
-.camera__controls:has(.camera__pill) { justify-content: center; }
 
 .camera__shutter {
   width: 72px;
@@ -94,13 +92,6 @@
 
 .camera__shutter:active { transform: scale(0.94); }
 .camera__shutter:disabled { opacity: 0.4; }
-
-.camera__library {
-  width: 72px;
-  color: var(--color-bg);
-  font-size: 13px;
-  text-transform: uppercase;
-}
 
 .camera__pill {
   min-width: 140px;

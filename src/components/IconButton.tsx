@@ -26,6 +26,14 @@ const ICONS = {
   camera: (
     <path transform="translate(5 5)" d="M13.9296 4H10.0704C9.40166 4 8.7772 4.3342 8.40627 4.8906L7.59373 6.1094C7.2228 6.6658 6.59834 7 5.92963 7H5C3.89543 7 3 7.89543 3 9V18C3 19.1046 3.89543 20 5 20H19C20.1046 20 21 19.1046 21 18V9C21 7.89543 20.1046 7 19 7H18.0704C17.4017 7 16.7772 6.6658 16.4063 6.1094L15.5937 4.8906C15.2228 4.3342 14.5983 4 13.9296 4ZM15 13C15 14.6569 13.6569 16 12 16C10.3431 16 9 14.6569 9 13C9 11.3431 10.3431 10 12 10C13.6569 10 15 11.3431 15 13Z" strokeLinecap="round" strokeLinejoin="round" />
   ),
+  // Figma "Group 359" (upload), placed at (7, 7) in its bubble as in the Details frame.
+  upload: (
+    <g transform="translate(7 7)" strokeMiterlimit="10" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M19.7821 13V18.3009H1V13" />
+      <path d="M10.3911 14.5V1.41748" />
+      <path d="M3.89111 7L10.3911 1L16.8911 7" />
+    </g>
+  ),
   // Figma "Group 160" / "x".
   close: <path d="M11 23L23 11M11 11L23 23" strokeLinecap="round" strokeLinejoin="round" />,
   // Not in Figma: switch front/back camera, drawn to match the set.
