@@ -74,17 +74,7 @@
 .details-card__input:focus { outline: none; border-bottom-color: var(--color-ink); }
 
 
-/* Upload + camera, centred, 12px apart (Figma "88:3194"). */
-.details-card__photo-actions {
+.details-card__camera {
   margin: auto auto 0;
-  display: flex;
-  gap: 12px;
-}
-
-.details-card__error {
-  margin: 16px 40px 12px 73px;
-  color: #b3261e;
-  font-family: var(--font-serif);
-  font-size: 14px;
 }
 

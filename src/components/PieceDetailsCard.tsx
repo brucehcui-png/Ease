@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { fit } from '../wardrobe/categories'
 import type { PieceChanges, PieceView } from '../wardrobe/pieces'
 import CameraSheet from './CameraSheet'
@@ -10,9 +10,8 @@ const ART_BOX = 244
 /**
  * Figma frame 83:1622: the piece's tag opened up to show its details.
  * Material and care are typed straight into the card and saved when you leave
- * the field. Upload picks a photo already on the device; the camera button
- * opens a live camera in the app (any phone or webcam). Either one replaces
- * the drawing with a photo of the real piece.
+ * the field. The camera button opens a live camera in the app (any phone or
+ * webcam) to replace the drawing with a photo of the real piece.
  */
 export default function PieceDetailsCard({ piece, transitionName, onClose, onSave, onPhoto }: {
   piece: PieceView
@@ -22,20 +21,6 @@ export default function PieceDetailsCard({ piece, transitionName, onClose, onSav
   onPhoto: (file: File) => Promise<void>
 }) {
   const [cameraOpen, setCameraOpen] = useState(false)
-  const upload = useRef<HTMLInputElement>(null)
-  const [uploading, setUploading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  async function onUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    e.target.value = '' // so the same photo can be picked again
-    if (!file) return
-    setUploading(true)
-    setError(null)
-    try { await onPhoto(file) }
-    catch { setError('Couldn’t save that photo. Try another one.') }
-    finally { setUploading(false) }
-  }
   const size = piece.illustration && fit(piece.illustration, ART_BOX, ART_BOX)
 
   return (
@@ -57,17 +42,8 @@ export default function PieceDetailsCard({ piece, transitionName, onClose, onSav
           onSave={care => onSave({ care })} />
       </dl>
 
-      {error && <p className="details-card__error" role="alert">{error}</p>}
-
-      <div className="details-card__photo-actions">
-        <IconButton icon="upload" disabled={uploading}
-          label={uploading ? 'Saving photo…' : 'Upload a photo of this piece'}
-          active={uploading} onClick={() => upload.current?.click()} />
-        <IconButton icon="camera" label="Take a photo of this piece"
-          active={cameraOpen} onClick={() => setCameraOpen(true)} />
-      </div>
-      {/* No `capture`: opens the photo library / files (most phones also offer the camera here). */}
-      <input ref={upload} type="file" accept="image/*" hidden onChange={onUpload} />
+      <IconButton className="details-card__camera" icon="camera" label="Take a photo of this piece"
+        active={cameraOpen} onClick={() => setCameraOpen(true)} />
 
       {cameraOpen && (
         <CameraSheet title={piece.name} onCancel={() => setCameraOpen(false)}

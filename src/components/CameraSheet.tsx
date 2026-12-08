@@ -11,8 +11,7 @@ const canUseLiveCamera = () =>
 
 /**
  * Full-screen camera inside the app: live viewfinder, shutter, flip
- * front/back, then "Retake" or "Use photo". (Picking from the photo album is
- * the separate upload button.) Works in Safari (iPhone, also
+ * front/back, then "Retake" or "Use photo". Works in Safari (iPhone, also
  * when installed to the home screen), Chrome/Samsung Internet (Android) and
  * desktop webcams. If the camera can't be opened (permission denied, no
  * camera), it offers the phone's own photo picker instead.
@@ -145,11 +144,15 @@ export default function CameraSheet({ title, onCapture, onCancel }: {
             {saving ? 'Saving…' : 'Choose a photo'}
           </button>
         ) : (
-          <button className="camera__shutter" aria-label="Take photo" disabled={status !== 'live'} onClick={takePhoto} />
+          <>
+            <button className="camera__library" onClick={() => picker.current?.click()}>Library</button>
+            <button className="camera__shutter" aria-label="Take photo" disabled={status !== 'live'} onClick={takePhoto} />
+            <span className="camera__library" aria-hidden="true" />
+          </>
         )}
       </div>
 
-      {/* Fallback only, when the live camera can't open: the phone's own picker. */}
+      {/* Fallback / "Library": the phone's own picker, which can also take a photo. */}
       <input ref={picker} type="file" accept="image/*" hidden onChange={onPicked} />
     </div>,
     document.body,
