@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import plusIcon from '../assets/icons/plus.svg'
 import CategoryFilter from '../components/CategoryFilter'
-import SimilarRow from '../components/SimilarRow'
+import TileRow from '../components/TileRow'
 import Tag from '../components/Tag'
 import WardrobeHeader from '../components/WardrobeHeader'
 import { similarTo, type Category } from '../wardrobe/categories'
@@ -12,11 +12,12 @@ import './Pieces.css'
  * Figma frame 83:1354: the pieces you own in one category ("Winter coat No.1"…),
  * then a "+" tag to photograph or upload another, then similar categories.
  */
-export default function Pieces({ category, categories, onAddCategory, onOpenPieces, onBack }: {
+export default function Pieces({ category, categories, onAddCategory, onOpenPieces, onOpenPiece, onBack }: {
   category: Category
   categories: Category[]
   onAddCategory: (label: string) => Category | null
   onOpenPieces: (categoryId: string, opts?: { replace?: boolean }) => void
+  onOpenPiece: (pieceId: string) => void
   onBack: () => void
 }) {
   const [filterOpen, setFilterOpen] = useState(false)
@@ -55,7 +56,10 @@ export default function Pieces({ category, categories, onAddCategory, onOpenPiec
           {pieces && (
             <ul className="tag-grid pieces__inset">
               {pieces.map(p => (
-                <li key={p.id}><Tag label={p.name} photoUrl={p.photoUrl} illustration={p.illustration} /></li>
+                <li key={p.id}>
+                  <Tag label={p.name} photoUrl={p.photoUrl} illustration={p.illustration}
+                    transitionName={`piece-${p.id}`} onClick={() => onOpenPiece(p.id)} />
+                </li>
               ))}
               <li>
                 <button className="category-tag category-tag--add" disabled={adding}
@@ -72,7 +76,8 @@ export default function Pieces({ category, categories, onAddCategory, onOpenPiec
           {/* On iPhone this offers Take Photo, Photo Library or Choose File. */}
           <input ref={fileInput} type="file" accept="image/*" hidden onChange={onFile} />
 
-          <SimilarRow categories={similarTo(category, categories)} onOpen={id => onOpenPieces(id)} />
+          <TileRow title="Similar Categories" thumb={{ width: 59, height: 103 }} onOpen={id => onOpenPieces(id)}
+            items={similarTo(category, categories).map(c => ({ id: c.id, label: c.label, illustration: c.illustration }))} />
         </>
       )}
     </main>

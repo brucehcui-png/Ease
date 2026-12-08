@@ -1,7 +1,7 @@
-/* Similar categories — a row that scrolls sideways, bleeding off the right edge */
-.similar { margin-top: 59px; }
+/* "Similar categories" / "Other winter coats": a row that scrolls sideways, bleeding off the right edge */
+.tile-row { margin-top: 59px; }
 
-.similar__title {
+.tile-row__title {
   margin: 0 var(--gutter);
   color: var(--color-text);
   font-size: 14px;
@@ -9,7 +9,7 @@
   text-transform: uppercase;
 }
 
-.similar__row {
+.tile-row__row {
   list-style: none;
   margin: 15px 0 0;
   padding: 0 var(--gutter) 8px 15px;
@@ -21,11 +21,11 @@
   scrollbar-width: none;
 }
 
-.similar__row::-webkit-scrollbar { display: none; }
+.tile-row__row::-webkit-scrollbar { display: none; }
 
-.similar__row > li { flex: 0 0 auto; scroll-snap-align: start; }
+.tile-row__row > li { flex: 0 0 auto; scroll-snap-align: start; }
 
-.similar__tile {
+.tile-row__tile {
   width: 131px;
   height: 130px;
   display: grid;
@@ -35,10 +35,17 @@
   border-radius: var(--radius-card);
 }
 
-.similar__name {
+.tile-row__name {
   color: var(--color-text);
   font-family: var(--font-serif);
   font-weight: 400;
   font-size: 16px;
   text-transform: lowercase;
+}
+
+.tile-row__photo {
+  max-width: var(--thumb-w);
+  max-height: var(--thumb-h);
+  object-fit: contain;
+  border-radius: 6px;
 }

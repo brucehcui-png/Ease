@@ -1,6 +1,7 @@
 import { useRouter } from './router'
 import CategoryDetail from './screens/CategoryDetail'
 import Home from './screens/Home'
+import PieceDetail from './screens/PieceDetail'
 import Pieces from './screens/Pieces'
 import Wardrobe from './screens/Wardrobe'
 import { useCategories } from './wardrobe/categories'
@@ -21,20 +22,32 @@ export default function App() {
           onOpenCategory={openCategory} onBack={() => back({ name: 'home' })} />
       )
     case 'category':
-    case 'pieces': {
+    case 'pieces':
+    case 'piece': {
       const category = categories.find(c => c.id === route.id)
       if (!category) {
         // Unknown or deleted category: fall back to the wardrobe.
         queueMicrotask(() => navigate({ name: 'wardrobe' }, { replace: true }))
         return null
       }
-      return route.name === 'category' ? (
+      const openPiece = (pieceId: string, opts?: { replace?: boolean }) =>
+        navigate({ name: 'piece', id: category.id, pieceId }, opts)
+
+      if (route.name === 'category') return (
         <CategoryDetail category={category} categories={categories} onAddCategory={addCategory}
           onOpenCategory={openCategory} onOpenDetails={() => openPieces(category.id)}
           onBack={() => back({ name: 'wardrobe' })} />
-      ) : (
+      )
+      if (route.name === 'pieces') return (
         <Pieces key={category.id} category={category} categories={categories} onAddCategory={addCategory}
-          onOpenPieces={openPieces} onBack={() => back({ name: 'category', id: category.id })} />
+          onOpenPieces={openPieces} onOpenPiece={openPiece}
+          onBack={() => back({ name: 'category', id: category.id })} />
+      )
+      return (
+        <PieceDetail key={category.id} category={category} pieceId={route.pieceId} categories={categories}
+          onAddCategory={addCategory} onOpenPiece={openPiece} onOpenPieces={openPieces}
+          onMissing={() => navigate({ name: 'pieces', id: category.id }, { replace: true })}
+          onBack={() => back({ name: 'pieces', id: category.id })} />
       )
     }
     default:

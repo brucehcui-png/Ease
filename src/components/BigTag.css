@@ -1,6 +1,7 @@
-/* Category page — measurements from the Figma frame 83:1235 (390 × 844). */
+/* Screens built around one enlarged tag: category page (Figma 83:1235)
+   and piece page (Figma 83:1563). Both 390 × 844. */
 
-.category-detail {
+.detail-screen {
   max-width: 390px;
   margin: 0 auto;
   padding:
@@ -9,7 +10,7 @@
     calc(env(safe-area-inset-bottom, 0px) + 32px);
 }
 
-.category-detail > :not(.similar) {
+.detail-screen > :not(.tile-row) {
   margin-left: var(--gutter);
   margin-right: var(--gutter);
 }
@@ -34,6 +35,13 @@
   height: 244px;
   display: grid;
   place-items: center;
+}
+
+.big-tag__photo {
+  max-width: 244px;
+  max-height: 244px;
+  object-fit: contain;
+  border-radius: 10px;
 }
 
 .big-tag__name {

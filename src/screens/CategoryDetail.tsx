@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import tagHole from '../assets/icons/tag-hole.svg'
+import BigTag from '../components/BigTag'
 import CategoryFilter from '../components/CategoryFilter'
-import SimilarRow from '../components/SimilarRow'
+import TileRow from '../components/TileRow'
 import WardrobeHeader from '../components/WardrobeHeader'
-import { fit, similarTo, type Category } from '../wardrobe/categories'
-import './CategoryDetail.css'
+import { similarTo, type Category } from '../wardrobe/categories'
 
 /** Figma frame 83:1235: a category's tag shown large, with similar categories below. */
 export default function CategoryDetail({ category, categories, onAddCategory, onOpenCategory, onBack, onOpenDetails }: {
@@ -16,11 +15,9 @@ export default function CategoryDetail({ category, categories, onAddCategory, on
   onOpenDetails: () => void
 }) {
   const [filterOpen, setFilterOpen] = useState(false)
-  const art = category.illustration
-  const hero = art && fit(art, 244, 244)
 
   return (
-    <main className="category-detail">
+    <main className="detail-screen">
       <WardrobeHeader title={category.label} backLabel="Back to wardrobe" filterOpen={filterOpen}
         onBack={onBack} onToggleFilter={() => setFilterOpen(o => !o)} />
 
@@ -29,21 +26,12 @@ export default function CategoryDetail({ category, categories, onAddCategory, on
           onPick={id => { setFilterOpen(false); if (id !== category.id) onOpenCategory(id, { replace: true }) }} />
       ) : (
         <>
-          <section className="big-tag" style={{ viewTransitionName: `tag-${category.id}` }}
-            aria-label={category.label}>
-            <img src={tagHole} width={25} height={25} alt="" />
-            <div className="big-tag__art">
-              {art && hero
-                ? <img src={art.src} width={hero.width} height={hero.height} alt="" />
-                : <p className="big-tag__name">{category.label}</p>}
-            </div>
-            <div className="big-tag__actions">
-              <button className="tag-button">Edit</button>
-              <button className="tag-button tag-button--primary" onClick={onOpenDetails}>Details</button>
-            </div>
-          </section>
-
-          <SimilarRow categories={similarTo(category, categories)} onOpen={id => onOpenCategory(id)} />
+          <BigTag label={category.label} illustration={category.illustration}
+            transitionName={`tag-${category.id}`} onDetails={onOpenDetails} />
+          <TileRow title="Similar Categories" thumb={{ width: 59, height: 103 }} onOpen={id => onOpenCategory(id)}
+            items={similarTo(category, categories).map(c => ({
+              id: c.id, label: c.label, illustration: c.illustration, transitionName: `tag-${c.id}`,
+            }))} />
         </>
       )}
     </main>
