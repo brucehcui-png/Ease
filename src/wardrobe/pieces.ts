@@ -4,6 +4,10 @@ import type { Category, Illustration } from './categories'
 import jacket from '../assets/illustrations/jacket.svg'
 import truckerJacket from '../assets/illustrations/trucker-jacket.svg'
 import varsityJacket from '../assets/illustrations/varsity-jacket.svg'
+import peacoat from '../assets/illustrations/peacoat.svg'
+import parka from '../assets/illustrations/parka.svg'
+import puffer from '../assets/illustrations/puffer.svg'
+import duffleCoat from '../assets/illustrations/duffle-coat.svg'
 
 /** One item of clothing the user owns. */
 export interface Piece {
@@ -36,6 +40,28 @@ const STARTER_ART: Record<string, Illustration> = {
   'winter-coat-1': { src: jacket, width: 107, height: 107 },
   'winter-coat-2': { src: truckerJacket, width: 111, height: 101 },
   'winter-coat-3': { src: varsityJacket, width: 131, height: 96 },
+}
+
+/**
+ * Placeholder drawings a category cycles through, so new pieces don't all look
+ * the same: No.1 gets the first, No.2 the second… and it wraps around.
+ * Categories not listed use their one category drawing.
+ */
+const PLACEHOLDER_ART: Record<string, Illustration[]> = {
+  'winter-coats': [
+    STARTER_ART['winter-coat-1'], STARTER_ART['winter-coat-2'], STARTER_ART['winter-coat-3'],
+    { src: peacoat, width: 110, height: 108 },
+    { src: parka, width: 110, height: 112 },
+    { src: puffer, width: 110, height: 102 },
+    { src: duffleCoat, width: 110, height: 106 },
+  ],
+}
+
+/** The drawing a piece shows until it has a photo. */
+function artFor(piece: Piece, category: Category | undefined): Illustration | undefined {
+  if (piece.art) return STARTER_ART[piece.art]
+  const options = (category && PLACEHOLDER_ART[category.id]) ?? (category?.illustration ? [category.illustration] : [])
+  return options.length ? options[(piece.number - 1) % options.length] : undefined
 }
 
 /** Pieces the wardrobe starts with, so it isn't empty on first open. */
@@ -109,8 +135,7 @@ export function useAllPieces(categories: Category[]) {
   return useMemo<PieceView[] | null>(() => stored && stored.map(({ piece, photoUrl }) => ({
     ...piece,
     photoUrl,
-    illustration: piece.art ? STARTER_ART[piece.art]
-      : (categories.find(c => c.id === piece.categoryId)?.illustration ?? undefined),
+    illustration: artFor(piece, categories.find(c => c.id === piece.categoryId)),
   })), [stored, categories])
 }
 
@@ -130,8 +155,7 @@ export function usePieces(category: Category) {
         setPieces(list.sort((a, b) => a.createdAt - b.createdAt).map(p => ({
           ...p,
           photoUrl: p.photo ? photoUrl(p.photo) : undefined,
-          // Starter drawing, else the category's drawing until a photo is added.
-          illustration: p.art ? STARTER_ART[p.art] : (category.illustration ?? undefined),
+          illustration: artFor(p, category),
         })))
       })
       .catch(() => { if (!cancelled) setPieces([]) })
@@ -140,11 +164,11 @@ export function usePieces(category: Category) {
       urls.current.forEach(URL.revokeObjectURL)
       urls.current = []
     }
-  }, [category.id, category.illustration])
+  }, [category])
 
   /**
-   * Add the next numbered piece ("Winter coat No.4"). It starts with the
-   * category's drawing; a photo can be added later from its Details.
+   * Add the next numbered piece ("Winter coat No.4"). It starts with a
+   * placeholder drawing (see PLACEHOLDER_ART); a photo can be added from its Details.
    */
   const addPiece = useCallback(async () => {
     const current = pieces ?? []
@@ -158,7 +182,7 @@ export function usePieces(category: Category) {
     }
     await put(STORES.pieces, piece)
     requestPersistence()
-    setPieces([...current, { ...piece, illustration: category.illustration ?? undefined }])
+    setPieces([...current, { ...piece, illustration: artFor(piece, category) }])
     return piece
   }, [category, pieces])
 
