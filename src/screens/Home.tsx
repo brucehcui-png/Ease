@@ -31,7 +31,7 @@ interface HomeProps {
 }
 
 export default function Home({ categories, onViewAll, onOpenPiece, onOpenPieces }: HomeProps) {
-  const { state, zip, setZip, retry } = useWeather()
+  const { state, zip, setZip, retry, locate } = useWeather()
   const pieces = useAllPieces(categories)
   const outfit = useOutfit(state.status === 'ready' ? state.weather : null, pieces, categories)
   const openSearch = useOpenSearch()
@@ -71,7 +71,12 @@ export default function Home({ categories, onViewAll, onOpenPiece, onOpenPieces 
             {state.status === 'needs-location' && (
               <>
                 <p className="weather-tag__advice">Where are you today?</p>
-                <button className="pill-button" onClick={openZip}>Enter ZIP code</button>
+                <button className="pill-button" onClick={locate}>Use my location</button>
+                <p className="weather-tag__hint">
+                  {state.reason === 'denied'
+                    ? 'Location is off for Ease. Turn it on in your phone’s settings, or tap the pin at the top to enter a ZIP code.'
+                    : 'Or tap the pin at the top to enter a ZIP code.'}
+                </p>
               </>
             )}
             {state.status === 'error' && (

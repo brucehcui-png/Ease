@@ -109,6 +109,15 @@
 
 .weather-tag__status .weather-tag__advice { margin: 0; }
 
+.weather-tag__hint {
+  margin: 0;
+  max-width: 250px;
+  color: var(--color-ink);
+  font-size: 12px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
 /* Recommended outfit */
 .outfit { margin-top: 38px; }
 
