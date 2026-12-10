@@ -73,6 +73,10 @@ function Screen({ route, navigate, back }: ReturnType<typeof useRouter>) {
       )
     }
     default:
-      return <Home onViewAll={() => navigate({ name: 'wardrobe' })} />
+      return (
+        <Home categories={categories} onViewAll={() => navigate({ name: 'wardrobe' })}
+          onOpenPiece={(id, pieceId) => navigate({ name: 'piece', id, pieceId })}
+          onOpenPieces={openPieces} />
+      )
   }
 }

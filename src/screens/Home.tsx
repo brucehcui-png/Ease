@@ -10,6 +10,9 @@ import WeatherIcon from '../components/WeatherIcon'
 import { toCelsius, type HourlyForecast } from '../weather/types'
 import { useWeather } from '../weather/useWeather'
 import { useOpenSearch } from '../router'
+import { fit, type Category } from '../wardrobe/categories'
+import { useAllPieces } from '../wardrobe/pieces'
+import { outfitFor, type OutfitItem } from '../wardrobe/outfit'
 import './Home.css'
 
 /** Default category illustrations shown until the wardrobe has real items. */
@@ -19,8 +22,17 @@ const DEFAULT_OUTFIT = [
   { id: 'bottoms', label: 'Jeans', src: jeans, width: 33, height: 76 },
 ]
 
-export default function Home({ onViewAll }: { onViewAll: () => void }) {
+interface HomeProps {
+  categories: Category[]
+  onViewAll: () => void
+  onOpenPiece: (categoryId: string, pieceId: string) => void
+  onOpenPieces: (categoryId: string) => void
+}
+
+export default function Home({ categories, onViewAll, onOpenPiece, onOpenPieces }: HomeProps) {
   const { state, zip, setZip, retry } = useWeather()
+  const pieces = useAllPieces(categories)
+  const outfit = state.status === 'ready' && pieces ? outfitFor(state.weather, pieces, categories) : null
   const openSearch = useOpenSearch()
   const zipDialog = useRef<HTMLDialogElement>(null)
   const [zipOpen, setZipOpen] = useState(false)
@@ -77,9 +89,15 @@ export default function Home({ onViewAll }: { onViewAll: () => void }) {
           <button className="outfit__link" onClick={onViewAll}>View all</button>
         </div>
         <ul className="outfit__row">
-          {DEFAULT_OUTFIT.map(item => (
+          {outfit ? outfit.map(item => (
+            <li key={item.role}>
+              <OutfitTile item={item} onOpen={() => item.piece
+                ? onOpenPiece(item.categoryId, item.piece.id)
+                : onOpenPieces(item.categoryId)} />
+            </li>
+          )) : DEFAULT_OUTFIT.map(item => (
             <li key={item.id}>
-              <button className="outfit__tile" aria-label={item.label}>
+              <button className="outfit__tile" aria-label={item.label} onClick={onViewAll}>
                 <img src={item.src} width={item.width} height={item.height} alt="" />
               </button>
             </li>
@@ -89,6 +107,20 @@ export default function Home({ onViewAll }: { onViewAll: () => void }) {
 
       <ZipDialog ref={zipDialog} currentZip={zip} onSave={setZip} onClose={() => setZipOpen(false)} />
     </main>
+  )
+}
+
+/** One part of today's set: the user's photo, or the piece's / category's drawing. */
+function OutfitTile({ item, onOpen }: { item: OutfitItem; onOpen: () => void }) {
+  const photo = item.piece?.photoUrl
+  const art = item.piece?.illustration ?? item.illustration
+  const size = art && fit(art, 84, 96)
+  return (
+    <button className={`outfit__tile${photo ? ' outfit__tile--photo' : ''}`} aria-label={item.label} onClick={onOpen}>
+      {photo
+        ? <img src={photo} alt="" />
+        : art && size && <img src={art.src} width={size.width} height={size.height} alt="" />}
+    </button>
   )
 }
 
