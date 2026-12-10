@@ -58,6 +58,46 @@
   text-wrap: balance;
 }
 
+/* Next few hours: a row of five slots between the place and the advice. */
+.hourly {
+  list-style: none;
+  width: 100%;
+  margin: 26px 0 0;
+  padding: 12px 0 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-top: 1px solid rgba(32, 35, 165, 0.25);
+}
+
+.hourly__slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.hourly__time {
+  color: var(--color-text);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.hourly__temp {
+  color: var(--color-ink);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.hourly__rain {
+  min-height: 14px;
+  color: var(--color-ink);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* With the hourly row in place, the advice sits closer to keep the card's height. */
+.hourly + .weather-tag__advice { margin-top: 30px; }
+
 .weather-tag__status {
   flex: 1;
   display: flex;

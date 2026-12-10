@@ -7,7 +7,7 @@ import jacket from '../assets/illustrations/jacket.svg'
 import hoodie from '../assets/illustrations/hoodie.svg'
 import jeans from '../assets/illustrations/jeans.svg'
 import { adviceFor } from '../weather/advice'
-import { toCelsius } from '../weather/types'
+import { toCelsius, type HourlyForecast } from '../weather/types'
 import { useWeather } from '../weather/useWeather'
 import './Home.css'
 
@@ -46,6 +46,7 @@ export default function Home({ onViewAll }: { onViewAll: () => void }) {
                 </p>
                 <p className="weather-tag__place">{w.locationLabel}</p>
               </div>
+              {w.hourly?.length > 0 && <HourlyRow hours={w.hourly} />}
               <p className="weather-tag__advice">{adviceFor(w).sentence}</p>
             </>
           )
@@ -123,5 +124,26 @@ function ZipDialog({ ref, currentZip, onSave, onClose }: {
         </div>
       </form>
     </dialog>
+  )
+}
+
+/** "3 PM", "12 AM" — the hour at the weather's location. */
+const hourLabel = (h: number) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`
+
+/** The next few forecast points, every 3 hours. Rain/snow chance shows from 30%. */
+function HourlyRow({ hours }: { hours: HourlyForecast[] }) {
+  return (
+    <ol className="hourly" aria-label="Next few hours">
+      {hours.map(h => {
+        const rain = Math.round(h.precipitationChance * 10) * 10
+        return (
+          <li key={h.hour} className="hourly__slot">
+            <span className="hourly__time">{hourLabel(h.hour)}</span>
+            <span className="hourly__temp">{Math.round(h.temperatureF)}°</span>
+            <span className="hourly__rain">{rain >= 30 ? `${rain}% rain` : ''}</span>
+          </li>
+        )
+      })}
+    </ol>
   )
 }

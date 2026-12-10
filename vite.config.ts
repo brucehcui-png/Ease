@@ -9,6 +9,13 @@ const SAMPLE_WEATHER: WeatherSnapshot = {
   temperatureF: 59, feelsLikeF: 57, highF: 62, lowF: 51,
   kind: 'clouds', description: 'overcast clouds', windSpeed: 8,
   precipitationChance: 0.1, precipitationStartHour: null,
+  hourly: [
+    { hour: 15, temperatureF: 60, kind: 'clouds', precipitationChance: 0 },
+    { hour: 18, temperatureF: 57, kind: 'clouds', precipitationChance: 0.1 },
+    { hour: 21, temperatureF: 54, kind: 'rain', precipitationChance: 0.4 },
+    { hour: 0, temperatureF: 52, kind: 'clouds', precipitationChance: 0.2 },
+    { hour: 3, temperatureF: 51, kind: 'clear', precipitationChance: 0 },
+  ],
 }
 
 /** Serves /api/weather during `npm run dev`, the same way Vercel does in production. */

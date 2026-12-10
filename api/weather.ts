@@ -8,6 +8,8 @@ const OWM = 'https://api.openweathermap.org'
 // OpenStreetMap reverse geocoding, for state + ZIP (OpenWeatherMap only returns the city).
 const NOMINATIM = 'https://nominatim.openstreetmap.org/reverse'
 const USER_AGENT = 'Ease-wardrobe-app/0.1'
+/** How many upcoming forecast points to return (the free forecast is every 3 hours). */
+const HOURLY_COUNT = 5
 
 interface OWMMain { temp: number; feels_like: number; temp_min: number; temp_max: number }
 interface OWMCondition { id: number; description: string; icon: string }
@@ -36,6 +38,17 @@ export interface WeatherSnapshot {
   precipitationChance: number
   /** Local hour (0-23) when precipitation first looks likely today, or null */
   precipitationStartHour: number | null
+  /** The next few forecast points (3 hours apart), soonest first. */
+  hourly: HourlyForecast[]
+}
+
+export interface HourlyForecast {
+  /** Local hour at the location, 0-23 */
+  hour: number
+  temperatureF: number
+  kind: WeatherKind
+  /** Chance of rain/snow, 0..1 */
+  precipitationChance: number
 }
 
 export class WeatherError extends Error {
@@ -100,6 +113,14 @@ export async function fetchWeather(lat: number, lon: number, apiKey: string, kno
   const endOfLocalDay = Date.UTC(localNow.getUTCFullYear(), localNow.getUTCMonth(), localNow.getUTCDate(), 23, 59, 59) - offsetMs
   const today = f.list.filter(e => e.dt * 1000 >= now - 3 * 3600_000 && e.dt * 1000 <= endOfLocalDay)
 
+  const localHour = (ms: number) => new Date(ms + offsetMs).getUTCHours()
+  const hourly = f.list.filter(e => e.dt * 1000 > now).slice(0, HOURLY_COUNT).map(e => ({
+    hour: localHour(e.dt * 1000),
+    temperatureF: e.main.temp,
+    kind: kindFromId(e.weather[0]?.id ?? 800),
+    precipitationChance: e.pop ?? 0,
+  }))
+
   const wet = today.find(e => (e.pop ?? 0) >= 0.4 || isWet(kindFromId(e.weather[0]?.id ?? 800)))
   const cond = c.weather[0]
 
@@ -114,7 +135,8 @@ export async function fetchWeather(lat: number, lon: number, apiKey: string, kno
     description: cond?.description ?? '',
     windSpeed: c.wind.speed,
     precipitationChance: Math.max(0, ...today.map(e => e.pop ?? 0)),
-    precipitationStartHour: wet ? new Date(wet.dt * 1000 + offsetMs).getUTCHours() : null,
+    precipitationStartHour: wet ? localHour(wet.dt * 1000) : null,
+    hourly,
   }
 }
 
