@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 /** Screens the app can show. Each has its own URL. */
@@ -8,10 +8,12 @@ export type Route =
   | { name: 'category'; id: string }
   | { name: 'pieces'; id: string }
   | { name: 'piece'; id: string; pieceId: string; details?: boolean }
+  | { name: 'search' }
 
 export function pathFor(route: Route): string {
   switch (route.name) {
     case 'home': return '/'
+    case 'search': return '/search'
     case 'wardrobe': return '/wardrobe'
     case 'category': return `/wardrobe/${encodeURIComponent(route.id)}`
     case 'pieces': return `/wardrobe/${encodeURIComponent(route.id)}/pieces`
@@ -20,6 +22,7 @@ export function pathFor(route: Route): string {
 }
 
 function routeFromPath(path: string): Route {
+  if (/^\/search\/?$/.test(path)) return { name: 'search' }
   // /wardrobe, /wardrobe/:id, /wardrobe/:id/pieces, /wardrobe/:id/pieces/:pieceId[/details]
   const m = path.match(/^\/wardrobe(?:\/([^/]+)(\/pieces(?:\/([^/]+)(\/details)?)?)?)?\/?$/)
   if (!m) return { name: 'home' }
@@ -70,3 +73,10 @@ export function useRouter() {
 
   return { route, navigate, back }
 }
+
+/**
+ * Opens search from any header's magnifying glass without threading a prop
+ * through every screen. App provides it; headers call `useOpenSearch()`.
+ */
+export const OpenSearchContext = createContext<() => void>(() => {})
+export const useOpenSearch = () => useContext(OpenSearchContext)

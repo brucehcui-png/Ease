@@ -9,6 +9,7 @@ import { adviceFor } from '../weather/advice'
 import WeatherIcon from '../components/WeatherIcon'
 import { toCelsius, type HourlyForecast } from '../weather/types'
 import { useWeather } from '../weather/useWeather'
+import { useOpenSearch } from '../router'
 import './Home.css'
 
 /** Default category illustrations shown until the wardrobe has real items. */
@@ -20,6 +21,7 @@ const DEFAULT_OUTFIT = [
 
 export default function Home({ onViewAll }: { onViewAll: () => void }) {
   const { state, zip, setZip, retry } = useWeather()
+  const openSearch = useOpenSearch()
   const zipDialog = useRef<HTMLDialogElement>(null)
   const [zipOpen, setZipOpen] = useState(false)
   const openZip = () => { zipDialog.current?.showModal(); setZipOpen(true) }
@@ -29,7 +31,7 @@ export default function Home({ onViewAll }: { onViewAll: () => void }) {
       <header className="screen-header">
         <IconButton icon="location" label="Change location" active={zipOpen} onClick={openZip} />
         <h1 className="screen-header__title">Today’s weather</h1>
-        <IconButton icon="search" label="Search wardrobe" />
+        <IconButton icon="search" label="Search wardrobe" onClick={openSearch} />
       </header>
 
       <section className="weather-tag" aria-live="polite">

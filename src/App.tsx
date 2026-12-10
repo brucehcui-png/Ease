@@ -1,13 +1,24 @@
-import { useRouter } from './router'
+import { useCallback } from 'react'
+import { OpenSearchContext, useRouter } from './router'
 import CategoryDetail from './screens/CategoryDetail'
 import Home from './screens/Home'
 import PieceDetail from './screens/PieceDetail'
 import Pieces from './screens/Pieces'
+import Search from './screens/Search'
 import Wardrobe from './screens/Wardrobe'
 import { useCategories } from './wardrobe/categories'
 
 export default function App() {
   const { route, navigate, back } = useRouter()
+  const openSearch = useCallback(() => navigate({ name: 'search' }), [navigate])
+  return (
+    <OpenSearchContext.Provider value={openSearch}>
+      <Screen route={route} navigate={navigate} back={back} />
+    </OpenSearchContext.Provider>
+  )
+}
+
+function Screen({ route, navigate, back }: ReturnType<typeof useRouter>) {
   const { categories, addCategory } = useCategories()
 
   const openCategory = (id: string, opts?: { replace?: boolean }) =>
@@ -16,6 +27,12 @@ export default function App() {
     navigate({ name: 'pieces', id }, opts)
 
   switch (route.name) {
+    case 'search':
+      return (
+        <Search categories={categories} onBack={() => back({ name: 'home' })}
+          onOpenCategory={id => navigate({ name: 'category', id })}
+          onOpenPiece={(id, pieceId) => navigate({ name: 'piece', id, pieceId })} />
+      )
     case 'wardrobe':
       return (
         <Wardrobe categories={categories} onAddCategory={addCategory}

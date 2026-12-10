@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { STORES, getAllByIndex, put, requestPersistence } from '../storage/db'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { STORES, getAll, getAllByIndex, put, requestPersistence } from '../storage/db'
 import type { Category, Illustration } from './categories'
 import jacket from '../assets/illustrations/jacket.svg'
 import truckerJacket from '../assets/illustrations/trucker-jacket.svg'
@@ -79,6 +79,39 @@ async function preparePhoto(file: File): Promise<Blob> {
   } catch {
     return file // e.g. a format the browser can't decode: keep the original
   }
+}
+
+/**
+ * Every piece in the wardrobe, for search. Each gets its photo, else its
+ * starter drawing, else its category's drawing — the same as on its own page.
+ */
+export function useAllPieces(categories: Category[]) {
+  const [stored, setStored] = useState<{ piece: Piece; photoUrl?: string }[] | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    const urls: string[] = []
+    ensureStarterPieces()
+      .then(() => getAll<Piece>(STORES.pieces))
+      .then(list => {
+        if (cancelled) return
+        setStored(list.sort((a, b) => a.createdAt - b.createdAt).map(piece => {
+          if (!piece.photo) return { piece }
+          const url = URL.createObjectURL(piece.photo)
+          urls.push(url)
+          return { piece, photoUrl: url }
+        }))
+      })
+      .catch(() => { if (!cancelled) setStored([]) })
+    return () => { cancelled = true; urls.forEach(URL.revokeObjectURL) }
+  }, [])
+
+  return useMemo<PieceView[] | null>(() => stored && stored.map(({ piece, photoUrl }) => ({
+    ...piece,
+    photoUrl,
+    illustration: piece.art ? STARTER_ART[piece.art]
+      : (categories.find(c => c.id === piece.categoryId)?.illustration ?? undefined),
+  })), [stored, categories])
 }
 
 /** All pieces in one category, oldest first, with add support. */
