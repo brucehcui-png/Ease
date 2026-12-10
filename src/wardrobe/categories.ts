@@ -5,6 +5,7 @@ import hoodie from '../assets/illustrations/hoodie.svg'
 import jeans from '../assets/illustrations/jeans.svg'
 import shirt from '../assets/illustrations/shirt.svg'
 import shorts from '../assets/illustrations/shorts.svg'
+import denimJacket from '../assets/illustrations/denim-jacket.svg'
 
 export interface Illustration {
   src: string
@@ -33,7 +34,7 @@ export const BUILT_IN_CATEGORIES: Category[] = [
   { id: 'shirts', label: 'Shirts', pieceName: 'Shirt', illustration: { src: shirt, width: 81, height: 90 } },
   { id: 'shorts', label: 'Shorts', pieceName: 'Shorts', illustration: { src: shorts, width: 54, height: 72 } },
   // In the filter frame but has no drawing in Figma yet.
-  { id: 'jackets', label: 'Jackets', pieceName: 'Jacket', illustration: null },
+  { id: 'jackets', label: 'Jackets', pieceName: 'Jacket', illustration: { src: denimJacket, width: 107, height: 95 } },
 ]
 
 /** "Similar categories" on a category's page, most related first. */

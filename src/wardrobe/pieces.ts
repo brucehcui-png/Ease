@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { STORES, getAll, getAllByIndex, put, requestPersistence } from '../storage/db'
 import type { Category, Illustration } from './categories'
+import { MORE_ART } from './moreArt'
 import jacket from '../assets/illustrations/jacket.svg'
 import truckerJacket from '../assets/illustrations/trucker-jacket.svg'
 import varsityJacket from '../assets/illustrations/varsity-jacket.svg'
@@ -45,7 +46,7 @@ const STARTER_ART: Record<string, Illustration> = {
 /**
  * Placeholder drawings a category cycles through, so new pieces don't all look
  * the same: No.1 gets the first, No.2 the second… and it wraps around.
- * Categories not listed use their one category drawing.
+ * Other categories use their own drawing followed by MORE_ART (moreArt.ts).
  */
 const PLACEHOLDER_ART: Record<string, Illustration[]> = {
   'winter-coats': [
@@ -60,7 +61,9 @@ const PLACEHOLDER_ART: Record<string, Illustration[]> = {
 /** The drawing a piece shows until it has a photo. */
 function artFor(piece: Piece, category: Category | undefined): Illustration | undefined {
   if (piece.art) return STARTER_ART[piece.art]
-  const options = (category && PLACEHOLDER_ART[category.id]) ?? (category?.illustration ? [category.illustration] : [])
+  if (!category) return undefined
+  const options = PLACEHOLDER_ART[category.id]
+    ?? [category.illustration, ...(MORE_ART[category.id] ?? [])].filter((a): a is Illustration => !!a)
   return options.length ? options[(piece.number - 1) % options.length] : undefined
 }
 

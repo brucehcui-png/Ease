@@ -1,0 +1,19 @@
+<svg width="84" height="92" viewBox="0 0 84 92" fill="none" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round">
+<defs><pattern id="oxf" width="3.6" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(0)"><rect width="3.6" height="10" fill="#FFFFFF"/><rect width="1.6" height="10" fill="#A8BDD6"/></pattern></defs>
+<path d="M24 8 Q12 10 9 26 Q6 46 5 66 L4 84 Q10 88 16 86 Q16 64 19 44 Q20 34 21 28 Z" fill="url(#oxf)" stroke="#7C93AE" stroke-width="0.7"/>
+<path d="M 60 8 Q 72 10 75 26 Q 78 46 79 66 L 80 84 Q 74 88 68 86 Q 68 64 65 44 Q 64 34 63 28 Z" fill="url(#oxf)" stroke="#7C93AE" stroke-width="0.7"/>
+<path d="M34 6 Q42 10 50 6 L60 8 Q63 10 63 18 L64 88 Q42 91 20 88 L21 18 Q21 10 24 8 Z" fill="url(#oxf)" stroke="#7C93AE" stroke-width="0.7"/>
+<path d="M34 6 L42 10 L38 18 L31 10 Z" fill="#FFFFFF" stroke="#7C93AE" stroke-width="0.6"/>
+<path d="M 50 6 L 42 10 L 46 18 L 53 10 Z" fill="#FFFFFF" stroke="#7C93AE" stroke-width="0.6"/>
+<path d="M40 10 L44 10 L44 89.5 L40 89.5 Z" fill="url(#oxf)" stroke="#7C93AE" stroke-width="0.5"/>
+<circle cx="42" cy="20" r="1" fill="#D9D9D9"/>
+<circle cx="42" cy="34" r="1" fill="#D9D9D9"/>
+<circle cx="42" cy="48" r="1" fill="#D9D9D9"/>
+<circle cx="42" cy="62" r="1" fill="#D9D9D9"/>
+<circle cx="42" cy="76" r="1" fill="#D9D9D9"/>
+<path d="M26 26 L36 26 L36 37 Q31 39 26 37 Z" fill="url(#oxf)" stroke="#7C93AE" stroke-width="0.5"/>
+<path d="M4.2 78 L16.2 80 L16 86 Q10 88 4 84 Z" fill="#FFFFFF" stroke="#7C93AE" stroke-width="0.5"/>
+<path d="M 79.8 78 L 67.8 80 L 68 86 Q 74 88 80 84 Z" fill="#FFFFFF" stroke="#7C93AE" stroke-width="0.5"/>
+<path d="M10 40 Q13 46 10 52 M8 60 Q11 64 9 70 M25 50 Q27 58 25 64" stroke="#5D7591" stroke-width="0.6"/>
+<path d="M 74 40 Q 71 46 74 52 M 76 60 Q 73 64 75 70 M 59 50 Q 57 58 59 64" stroke="#5D7591" stroke-width="0.6"/>
+</svg>
