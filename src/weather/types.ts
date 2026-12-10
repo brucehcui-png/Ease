@@ -1,6 +1,6 @@
 // Mirrors the response of /api/weather (see api/weather.ts).
 
-export type WeatherKind = 'clear' | 'clouds' | 'rain' | 'drizzle' | 'thunderstorm' | 'snow' | 'fog'
+export type WeatherKind = 'clear' | 'partly' | 'clouds' | 'rain' | 'drizzle' | 'thunderstorm' | 'snow' | 'fog'
 
 export interface WeatherSnapshot {
   /** e.g. "New York, NY 10010" */
@@ -11,6 +11,8 @@ export interface WeatherSnapshot {
   highF: number
   lowF: number
   kind: WeatherKind
+  /** True when it's night at the location (sun down): clear skies show a moon. */
+  isNight: boolean
   description: string
   windSpeed: number
   /** Highest chance of rain/snow for the rest of today, 0..1 */
@@ -26,6 +28,7 @@ export interface HourlyForecast {
   hour: number
   temperatureF: number
   kind: WeatherKind
+  isNight: boolean
   /** Chance of rain/snow, 0..1 */
   precipitationChance: number
 }

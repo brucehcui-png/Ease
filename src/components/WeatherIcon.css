@@ -1,0 +1,7 @@
+/* Outlines stay the same thickness however a shape or the icon is scaled. */
+.weather-icon {
+  display: block;
+  overflow: visible;
+}
+
+.weather-icon * { vector-effect: non-scaling-stroke; }

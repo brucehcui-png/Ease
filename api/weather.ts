@@ -19,7 +19,7 @@ interface OWMForecast {
   list: { dt: number; main: OWMMain; weather: OWMCondition[]; pop?: number }[]
 }
 
-export type WeatherKind = 'clear' | 'clouds' | 'rain' | 'drizzle' | 'thunderstorm' | 'snow' | 'fog'
+export type WeatherKind = 'clear' | 'partly' | 'clouds' | 'rain' | 'drizzle' | 'thunderstorm' | 'snow' | 'fog'
 
 /** What the app receives. Mirrored in src/weather/types.ts. All temperatures are °F. */
 export interface WeatherSnapshot {
@@ -31,6 +31,8 @@ export interface WeatherSnapshot {
   highF: number
   lowF: number
   kind: WeatherKind
+  /** True when it's night at the location (sun down): clear skies show a moon. */
+  isNight: boolean
   description: string
   /** mph */
   windSpeed: number
@@ -47,6 +49,7 @@ export interface HourlyForecast {
   hour: number
   temperatureF: number
   kind: WeatherKind
+  isNight: boolean
   /** Chance of rain/snow, 0..1 */
   precipitationChance: number
 }
@@ -64,8 +67,12 @@ export function kindFromId(id: number): WeatherKind {
   if (id >= 600 && id < 700) return 'snow'
   if (id >= 700 && id < 800) return 'fog'
   if (id === 800) return 'clear'
+  if (id === 801 || id === 802) return 'partly' // few / scattered clouds
   return 'clouds'
 }
+
+/** OpenWeatherMap icon codes end in "d" (day) or "n" (night), e.g. "04n". */
+const isNightIcon = (icon: string | undefined) => icon?.endsWith('n') ?? false
 
 const isWet = (k: WeatherKind) => k === 'rain' || k === 'drizzle' || k === 'thunderstorm'
 
@@ -118,6 +125,7 @@ export async function fetchWeather(lat: number, lon: number, apiKey: string, kno
     hour: localHour(e.dt * 1000),
     temperatureF: e.main.temp,
     kind: kindFromId(e.weather[0]?.id ?? 800),
+    isNight: isNightIcon(e.weather[0]?.icon),
     precipitationChance: e.pop ?? 0,
   }))
 
@@ -132,6 +140,7 @@ export async function fetchWeather(lat: number, lon: number, apiKey: string, kno
     highF: Math.max(c.main.temp_max, ...today.map(e => e.main.temp_max)),
     lowF: Math.min(c.main.temp_min, ...today.map(e => e.main.temp_min)),
     kind: kindFromId(cond?.id ?? 800),
+    isNight: isNightIcon(cond?.icon),
     description: cond?.description ?? '',
     windSpeed: c.wind.speed,
     precipitationChance: Math.max(0, ...today.map(e => e.pop ?? 0)),

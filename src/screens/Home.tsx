@@ -2,11 +2,11 @@ import { useRef, useState, type FormEvent } from 'react'
 import IconButton from '../components/IconButton'
 import '../components/Dialog.css'
 import tagHole from '../assets/icons/tag-hole.svg'
-import cloudIcon from '../assets/icons/weather-cloud.svg'
 import jacket from '../assets/illustrations/jacket.svg'
 import hoodie from '../assets/illustrations/hoodie.svg'
 import jeans from '../assets/illustrations/jeans.svg'
 import { adviceFor } from '../weather/advice'
+import WeatherIcon from '../components/WeatherIcon'
 import { toCelsius, type HourlyForecast } from '../weather/types'
 import { useWeather } from '../weather/useWeather'
 import './Home.css'
@@ -40,7 +40,7 @@ export default function Home({ onViewAll }: { onViewAll: () => void }) {
           return (
             <>
               <div className="weather-tag__reading">
-                <img src={cloudIcon} width={118} height={77} alt={w.description} />
+                <WeatherIcon kind={w.kind} night={w.isNight} width={118} label={w.description} />
                 <p className="weather-tag__temp">
                   {Math.round(w.temperatureF)}°F/{Math.round(toCelsius(w.temperatureF))}°C
                 </p>
@@ -139,6 +139,7 @@ function HourlyRow({ hours }: { hours: HourlyForecast[] }) {
         return (
           <li key={h.hour} className="hourly__slot">
             <span className="hourly__time">{hourLabel(h.hour)}</span>
+            <WeatherIcon kind={h.kind} night={h.isNight} width={30} />
             <span className="hourly__temp">{Math.round(h.temperatureF)}°</span>
             <span className="hourly__rain">{rain >= 30 ? `${rain}% rain` : ''}</span>
           </li>
