@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useState } from 'react'
 import plusIcon from '../assets/icons/plus.svg'
 import CategoryFilter from '../components/CategoryFilter'
 import TileRow from '../components/TileRow'
@@ -10,7 +10,8 @@ import './Pieces.css'
 
 /**
  * Figma frame 83:1354: the pieces you own in one category ("Winter coat No.1"…),
- * then a "+" tag to photograph or upload another, then similar categories.
+ * then a "+" tag that adds the next numbered piece, then similar categories.
+ * Photos are added per piece, from its Details.
  */
 export default function Pieces({ category, categories, onAddCategory, onOpenPieces, onOpenPiece, onBack }: {
   category: Category
@@ -24,16 +25,12 @@ export default function Pieces({ category, categories, onAddCategory, onOpenPiec
   const { pieces, addPiece } = usePieces(category)
   const [adding, setAdding] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const fileInput = useRef<HTMLInputElement>(null)
 
-  async function onFile(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    e.target.value = '' // allow choosing the same photo again
-    if (!file) return
+  async function onAdd() {
     setAdding(true)
     setError(null)
-    try { await addPiece(file) }
-    catch { setError('Couldn’t save that photo. Try another one.') }
+    try { await addPiece() }
+    catch { setError('Couldn’t add a piece. Try again.') }
     finally { setAdding(false) }
   }
 
@@ -64,17 +61,15 @@ export default function Pieces({ category, categories, onAddCategory, onOpenPiec
               <li>
                 <button className="category-tag category-tag--add" disabled={adding}
                   aria-label={`Add a ${category.pieceName.toLowerCase()}`}
-                  onClick={() => fileInput.current?.click()}>
+                  onClick={onAdd}>
                   {adding
-                    ? <span className="pieces__saving">Saving…</span>
+                    ? <span className="pieces__saving">Adding…</span>
                     : <img src={plusIcon} width={20} height={20} alt="" />}
                 </button>
               </li>
             </ul>
           )}
           {error && <p className="pieces__error pieces__inset" role="alert">{error}</p>}
-          {/* On iPhone this offers Take Photo, Photo Library or Choose File. */}
-          <input ref={fileInput} type="file" accept="image/*" hidden onChange={onFile} />
 
           <TileRow title="Similar Categories" thumb={{ width: 59, height: 103 }} onOpen={id => onOpenPieces(id)}
             items={similarTo(category, categories).map(c => ({ id: c.id, label: c.label, illustration: c.illustration }))} />

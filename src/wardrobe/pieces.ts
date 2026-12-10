@@ -97,7 +97,8 @@ export function usePieces(category: Category) {
         setPieces(list.sort((a, b) => a.createdAt - b.createdAt).map(p => ({
           ...p,
           photoUrl: p.photo ? photoUrl(p.photo) : undefined,
-          illustration: p.art ? STARTER_ART[p.art] : undefined,
+          // Starter drawing, else the category's drawing until a photo is added.
+          illustration: p.art ? STARTER_ART[p.art] : (category.illustration ?? undefined),
         })))
       })
       .catch(() => { if (!cancelled) setPieces([]) })
@@ -106,10 +107,13 @@ export function usePieces(category: Category) {
       urls.current.forEach(URL.revokeObjectURL)
       urls.current = []
     }
-  }, [category.id])
+  }, [category.id, category.illustration])
 
-  const addPiece = useCallback(async (file: File) => {
-    const photo = await preparePhoto(file)
+  /**
+   * Add the next numbered piece ("Winter coat No.4"). It starts with the
+   * category's drawing; a photo can be added later from its Details.
+   */
+  const addPiece = useCallback(async () => {
     const current = pieces ?? []
     const number = current.reduce((max, p) => Math.max(max, p.number), 0) + 1
     const piece: Piece = {
@@ -117,12 +121,12 @@ export function usePieces(category: Category) {
       categoryId: category.id,
       name: `${category.pieceName} No.${number}`,
       number,
-      photo,
       createdAt: Date.now(),
     }
     await put(STORES.pieces, piece)
     requestPersistence()
-    setPieces([...current, { ...piece, photoUrl: photoUrl(photo) }])
+    setPieces([...current, { ...piece, illustration: category.illustration ?? undefined }])
+    return piece
   }, [category, pieces])
 
   /** Save edits to text fields (material, care…). */
