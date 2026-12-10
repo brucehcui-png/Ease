@@ -38,9 +38,9 @@ export interface PieceView extends Piece {
 
 /** Drawings for the starter pieces (Figma frame 83:1354), at their design size. */
 const STARTER_ART: Record<string, Illustration> = {
-  'winter-coat-1': { src: jacket, width: 107, height: 107 },
-  'winter-coat-2': { src: truckerJacket, width: 111, height: 101 },
-  'winter-coat-3': { src: varsityJacket, width: 131, height: 96 },
+  'winter-coat-1': { src: jacket, width: 107, height: 107, look: 'sage green zip-up bomber jacket' },
+  'winter-coat-2': { src: truckerJacket, width: 111, height: 101, look: 'tan corduroy trucker jacket' },
+  'winter-coat-3': { src: varsityJacket, width: 131, height: 96, look: 'black varsity jacket with white sleeves' },
 }
 
 /**
@@ -51,10 +51,10 @@ const STARTER_ART: Record<string, Illustration> = {
 const PLACEHOLDER_ART: Record<string, Illustration[]> = {
   'winter-coats': [
     STARTER_ART['winter-coat-1'], STARTER_ART['winter-coat-2'], STARTER_ART['winter-coat-3'],
-    { src: peacoat, width: 110, height: 108 },
-    { src: parka, width: 110, height: 112 },
-    { src: puffer, width: 110, height: 102 },
-    { src: duffleCoat, width: 110, height: 106 },
+    { src: peacoat, width: 110, height: 108, look: 'camel double-breasted wool peacoat' },
+    { src: parka, width: 110, height: 112, look: 'olive parka with a fur-trimmed hood' },
+    { src: puffer, width: 110, height: 102, look: 'navy quilted puffer jacket' },
+    { src: duffleCoat, width: 110, height: 106, look: 'rust duffle coat with toggles' },
   ],
 }
 

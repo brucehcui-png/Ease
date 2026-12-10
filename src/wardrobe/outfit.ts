@@ -5,7 +5,8 @@ import type { PieceView } from './pieces'
 export type OutfitRole = 'outer' | 'top' | 'bottom'
 
 export interface OutfitItem {
-  role: OutfitRole
+  /** Set for the app's own picks; Gemini's picks are free-form. */
+  role?: OutfitRole
   categoryId: string
   /** The piece to wear, or null when the user owns nothing that fits yet. */
   piece: PieceView | null

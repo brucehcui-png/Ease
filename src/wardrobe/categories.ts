@@ -12,6 +12,8 @@ export interface Illustration {
   /** Size on a wardrobe tag (from the Figma "My Wardrobe" frame). */
   width: number
   height: number
+  /** What the drawing shows, so the outfit stylist knows the piece before it has a photo. */
+  look?: string
 }
 
 export interface Category {
@@ -27,14 +29,14 @@ export interface Category {
 
 /** Built-in categories, in the order shown in Figma. */
 export const BUILT_IN_CATEGORIES: Category[] = [
-  { id: 'winter-coats', label: 'Winter coats', pieceName: 'Winter coat', illustration: { src: jacket, width: 107, height: 107 } },
-  { id: 'pants', label: 'Pants', pieceName: 'Pants', illustration: { src: pants, width: 41, height: 101 } },
-  { id: 'sweaters', label: 'Sweaters', pieceName: 'Sweater', illustration: { src: hoodie, width: 66, height: 97 } },
-  { id: 'jeans', label: 'Jeans', pieceName: 'Jeans', illustration: { src: jeans, width: 44, height: 103 } },
-  { id: 'shirts', label: 'Shirts', pieceName: 'Shirt', illustration: { src: shirt, width: 81, height: 90 } },
-  { id: 'shorts', label: 'Shorts', pieceName: 'Shorts', illustration: { src: shorts, width: 54, height: 72 } },
+  { id: 'winter-coats', label: 'Winter coats', pieceName: 'Winter coat', illustration: { src: jacket, width: 107, height: 107, look: 'sage green zip-up bomber jacket' } },
+  { id: 'pants', label: 'Pants', pieceName: 'Pants', illustration: { src: pants, width: 41, height: 101, look: 'grey jogger sweatpants' } },
+  { id: 'sweaters', label: 'Sweaters', pieceName: 'Sweater', illustration: { src: hoodie, width: 66, height: 97, look: 'pale yellow hoodie' } },
+  { id: 'jeans', label: 'Jeans', pieceName: 'Jeans', illustration: { src: jeans, width: 44, height: 103, look: 'light-wash straight-leg jeans' } },
+  { id: 'shirts', label: 'Shirts', pieceName: 'Shirt', illustration: { src: shirt, width: 81, height: 90, look: 'white button-up shirt' } },
+  { id: 'shorts', label: 'Shorts', pieceName: 'Shorts', illustration: { src: shorts, width: 54, height: 72, look: 'khaki chino shorts' } },
   // In the filter frame but has no drawing in Figma yet.
-  { id: 'jackets', label: 'Jackets', pieceName: 'Jacket', illustration: { src: denimJacket, width: 107, height: 95 } },
+  { id: 'jackets', label: 'Jackets', pieceName: 'Jacket', illustration: { src: denimJacket, width: 107, height: 95, look: 'mid-blue denim jacket' } },
 ]
 
 /** "Similar categories" on a category's page, most related first. */

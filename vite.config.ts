@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { handleWeatherRequest, type WeatherSnapshot } from './api/weather.ts'
+import { handleOutfitRequest } from './api/outfit.ts'
 
 /** Dev-only placeholder matching the Figma homepage. Never used in production. */
 const SAMPLE_WEATHER: WeatherSnapshot = {
@@ -18,8 +19,8 @@ const SAMPLE_WEATHER: WeatherSnapshot = {
   ],
 }
 
-/** Serves /api/weather during `npm run dev`, the same way Vercel does in production. */
-function localApi(apiKey: string | undefined): Plugin {
+/** Serves /api/weather and /api/outfit during `npm run dev`, the same way Vercel does in production. */
+function localApi(apiKey: string | undefined, gemini: { key?: string; model?: string }): Plugin {
   return {
     name: 'ease-local-api',
     configureServer(server) {
@@ -36,18 +37,33 @@ function localApi(apiKey: string | undefined): Plugin {
         res.setHeader('Content-Type', 'application/json')
         res.end(await response.text())
       })
+
+      server.middlewares.use('/api/outfit', async (req, res) => {
+        // Without GEMINI_API_KEY this answers 503 and the app falls back to its own picks.
+        const chunks: Buffer[] = []
+        for await (const chunk of req) chunks.push(chunk as Buffer)
+        const request = new Request(new URL(req.originalUrl ?? req.url ?? '', 'http://localhost'), {
+          method: req.method,
+          headers: { 'Content-Type': 'application/json' },
+          body: req.method === 'POST' ? Buffer.concat(chunks) : undefined,
+        })
+        const response = await handleOutfitRequest(request, gemini.key, gemini.model || undefined)
+        res.statusCode = response.status
+        res.setHeader('Content-Type', 'application/json')
+        res.end(await response.text())
+      })
     },
   }
 }
 
 export default defineConfig(({ mode }) => {
-  // Reads OPENWEATHER_API_KEY from .env.local (not exposed to the browser: no VITE_ prefix).
+  // Reads OPENWEATHER_API_KEY and GEMINI_API_KEY from .env.local (not exposed to the browser: no VITE_ prefix).
   const env = loadEnv(mode, process.cwd(), '')
 
   return {
     plugins: [
       react(),
-      localApi(env.OPENWEATHER_API_KEY),
+      localApi(env.OPENWEATHER_API_KEY, { key: env.GEMINI_API_KEY, model: env.GEMINI_MODEL }),
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'logo.svg'],

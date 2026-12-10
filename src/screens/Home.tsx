@@ -12,7 +12,8 @@ import { useWeather } from '../weather/useWeather'
 import { useOpenSearch } from '../router'
 import { fit, type Category } from '../wardrobe/categories'
 import { useAllPieces } from '../wardrobe/pieces'
-import { outfitFor, type OutfitItem } from '../wardrobe/outfit'
+import type { OutfitItem } from '../wardrobe/outfit'
+import { useOutfit } from '../wardrobe/useOutfit'
 import './Home.css'
 
 /** Default category illustrations shown until the wardrobe has real items. */
@@ -32,7 +33,7 @@ interface HomeProps {
 export default function Home({ categories, onViewAll, onOpenPiece, onOpenPieces }: HomeProps) {
   const { state, zip, setZip, retry } = useWeather()
   const pieces = useAllPieces(categories)
-  const outfit = state.status === 'ready' && pieces ? outfitFor(state.weather, pieces, categories) : null
+  const outfit = useOutfit(state.status === 'ready' ? state.weather : null, pieces, categories)
   const openSearch = useOpenSearch()
   const zipDialog = useRef<HTMLDialogElement>(null)
   const [zipOpen, setZipOpen] = useState(false)
@@ -89,8 +90,8 @@ export default function Home({ categories, onViewAll, onOpenPiece, onOpenPieces 
           <button className="outfit__link" onClick={onViewAll}>View all</button>
         </div>
         <ul className="outfit__row">
-          {outfit ? outfit.map(item => (
-            <li key={item.role}>
+          {outfit ? outfit.items.map((item, i) => (
+            <li key={item.piece?.id ?? `${item.categoryId}-${i}`}>
               <OutfitTile item={item} onOpen={() => item.piece
                 ? onOpenPiece(item.categoryId, item.piece.id)
                 : onOpenPieces(item.categoryId)} />
@@ -103,6 +104,7 @@ export default function Home({ categories, onViewAll, onOpenPiece, onOpenPieces 
             </li>
           ))}
         </ul>
+        {outfit?.note && <p className="outfit__note">{outfit.note}</p>}
       </section>
 
       <ZipDialog ref={zipDialog} currentZip={zip} onSave={setZip} onClose={() => setZipOpen(false)} />

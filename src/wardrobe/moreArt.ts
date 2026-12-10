@@ -25,33 +25,33 @@ import blazer from '../assets/illustrations/blazer.svg'
  */
 export const MORE_ART: Record<string, Illustration[]> = {
   sweaters: [
-    { src: crewneckSweater, width: 84, height: 92 },
-    { src: cardigan, width: 84, height: 92 },
-    { src: turtleneck, width: 84, height: 94 },
+    { src: crewneckSweater, width: 84, height: 92, look: 'cream cable-knit crewneck sweater' },
+    { src: cardigan, width: 84, height: 92, look: 'heather grey button cardigan' },
+    { src: turtleneck, width: 84, height: 94, look: 'mustard ribbed turtleneck sweater' },
   ],
   pants: [
-    { src: chinos, width: 50, height: 104 },
-    { src: wideTrousers, width: 50, height: 104 },
-    { src: cargoPants, width: 50, height: 104 },
+    { src: chinos, width: 50, height: 104, look: 'khaki chinos' },
+    { src: wideTrousers, width: 50, height: 104, look: 'charcoal wide-leg trousers' },
+    { src: cargoPants, width: 50, height: 104, look: 'olive cargo pants' },
   ],
   jeans: [
-    { src: blackJeans, width: 50, height: 104 },
-    { src: lightJeans, width: 50, height: 104 },
-    { src: wideJeans, width: 50, height: 104 },
+    { src: blackJeans, width: 50, height: 104, look: 'black skinny jeans' },
+    { src: lightJeans, width: 50, height: 104, look: 'light-wash ripped jeans' },
+    { src: wideJeans, width: 50, height: 104, look: 'mid-wash wide-leg jeans' },
   ],
   shirts: [
-    { src: stripedShirt, width: 84, height: 92 },
-    { src: flannelShirt, width: 84, height: 92 },
-    { src: tShirt, width: 84, height: 92 },
+    { src: stripedShirt, width: 84, height: 92, look: 'blue and white striped oxford shirt' },
+    { src: flannelShirt, width: 84, height: 92, look: 'red plaid flannel shirt' },
+    { src: tShirt, width: 84, height: 92, look: 'sage green t-shirt' },
   ],
   shorts: [
-    { src: denimShorts, width: 56, height: 68 },
-    { src: athleticShorts, width: 56, height: 68 },
-    { src: linenShorts, width: 56, height: 68 },
+    { src: denimShorts, width: 56, height: 68, look: 'denim cut-off shorts' },
+    { src: athleticShorts, width: 56, height: 68, look: 'navy athletic shorts with white side stripes' },
+    { src: linenShorts, width: 56, height: 68, look: 'sage pleated linen shorts' },
   ],
   jackets: [
-    { src: leatherJacket, width: 110, height: 98 },
-    { src: windbreaker, width: 110, height: 98 },
-    { src: blazer, width: 110, height: 98 },
+    { src: leatherJacket, width: 110, height: 98, look: 'black leather moto jacket' },
+    { src: windbreaker, width: 110, height: 98, look: 'teal and cream color-block windbreaker' },
+    { src: blazer, width: 110, height: 98, look: 'grey single-button blazer' },
   ],
 }
