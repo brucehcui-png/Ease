@@ -2,7 +2,7 @@ import type { WeatherSnapshot } from '../weather/types'
 import type { Category, Illustration } from './categories'
 import type { PieceView } from './pieces'
 
-export type OutfitRole = 'outer' | 'top' | 'bottom'
+export type OutfitRole = 'outer' | 'top' | 'bottom' | 'dress'
 
 export interface OutfitItem {
   /** Set for the app's own picks; Gemini's picks are free-form. */
@@ -38,15 +38,15 @@ function slotsFor(w: WeatherSnapshot): Slot[] {
   const coolingOff = soon.some(h => w.temperatureF - h.temperatureF >= 12 && h.temperatureF < 60)
   const needsLayer = wet || windy || coolingOff
 
-  const coat: Slot = { role: 'outer', groups: [['winter-coats'], ['jackets']] }
-  const jacket: Slot = { role: 'outer', groups: [['jackets'], ['winter-coats']] }
-  const warmTop: Slot = { role: 'top', groups: [['sweaters'], ['shirts']] }
-  const lightTop: Slot = { role: 'top', groups: [['shirts'], ['sweaters']] }
-  const longBottom: Slot = { role: 'bottom', groups: [['pants', 'jeans'], ['shorts']] }
-  const anyBottom: Slot = { role: 'bottom', groups: [['jeans', 'pants', 'shorts']] }
-  const shorts: Slot = { role: 'bottom', groups: [['shorts'], ['jeans', 'pants']] }
+  const coat: Slot = { role: 'outer', groups: [['coats'], ['jackets']] }
+  const jacket: Slot = { role: 'outer', groups: [['jackets'], ['coats']] }
+  const warmTop: Slot = { role: 'top', groups: [['sweaters'], ['shirts', 't-shirts']] }
+  const lightTop: Slot = { role: 'top', groups: [['shirts', 't-shirts'], ['sweaters']] }
+  const longBottom: Slot = { role: 'bottom', groups: [['pants', 'jeans'], ['skirts'], ['shorts']] }
+  const anyBottom: Slot = { role: 'bottom', groups: [['jeans', 'pants', 'shorts', 'skirts']] }
+  const shorts: Slot = { role: 'bottom', groups: [['shorts', 'skirts'], ['jeans', 'pants']] }
 
-  if (feels < 45) return [coat, warmTop, longBottom] // winter coat + sweater + pants
+  if (feels < 45) return [coat, warmTop, longBottom] // coat + sweater + pants
   if (feels < 58) return [jacket, warmTop, longBottom] // jacket + sweater + jeans
   if (feels < 68) return [jacket, lightTop, longBottom] // light jacket + shirt + jeans
   if (feels < 78) return needsLayer ? [jacket, lightTop, wet ? longBottom : anyBottom] : [lightTop, anyBottom]
@@ -71,7 +71,13 @@ export function outfitFor(
   day = localDay(),
   shuffle = 0,
 ): OutfitItem[] {
-  return slotsFor(weather).map((slot, i) => {
+  let slots = slotsFor(weather)
+  // Some days (every other one), a dress stands in for the top and bottom when it's mild enough.
+  const dress: Slot = { role: 'dress', groups: [['dresses']] }
+  if (weather.feelsLikeF >= 58 && (day + shuffle) % 2 === 1 && pieces.some(p => p.categoryId === 'dresses')) {
+    slots = [...slots.filter(s => s.role === 'outer'), dress]
+  }
+  return slots.map((slot, i) => {
     const group = slot.groups.find(g => pieces.some(p => g.includes(p.categoryId)))
     const pool = group ? pieces.filter(p => group.includes(p.categoryId)) : []
     if (pool.length) {

@@ -30,7 +30,7 @@ const SCHEMA = {
 const INSTRUCTIONS = `You are the stylist in Ease, a capsule-wardrobe app. The user owns a small set of pieces that are meant to mix and match freely: any top can go with any bottom, any layer over any top.
 
 Choose ONE outfit for today from the pieces listed, for the weather given:
-- 2 to 4 pieces, each from a different category, that together make a complete, wearable outfit: always something for the bottom half and something for the top half, plus an outer layer when it is cold, wet or windy, or will be later today.
+- 1 to 4 pieces, each from a different category, that together make a complete, wearable outfit: always something for the bottom half and something for the top half (a piece from Dresses — a dress, jumpsuit, romper or overalls — covers both), plus an outer layer when it is cold, wet or windy, or will be later today. Coats are heavy winter coats; Jackets are lighter layers.
 - Dress for how it feels and for later today: warm layers below about 50°F, a light layer around 55–68°F, light breathable pieces above about 78°F.
 - Match the weight of the outer layer to the temperature: heavy coats and puffers only when it is cold; above about 55°F pick a lighter jacket, and for rain at mild temperatures prefer a windbreaker or other water-resistant light jacket.
 - Make the colours and styles go together.
@@ -128,7 +128,9 @@ export async function handleOutfitRequest(request: Request, apiKey: string | und
   const reply = findReply(await upstream.json().catch(() => null))
   const known = new Set(pieces.map(p => p.id))
   const pieceIds = [...new Set(reply?.pieceIds.filter(id => known.has(id)) ?? [])].slice(0, 4)
-  if (pieceIds.length < 2) return json({ error: 'Could not put an outfit together right now' }, 502)
+  // One piece is only a whole outfit when it's a dress (or jumpsuit, romper…).
+  const isDress = (id: string) => /dress/i.test(pieces.find(p => p.id === id)?.category ?? '')
+  if (pieceIds.length < 2 && !pieceIds.some(isDress)) return json({ error: 'Could not put an outfit together right now' }, 502)
   return json({ pieceIds, note: typeof reply?.note === 'string' ? reply.note.slice(0, 200) : '' } satisfies OutfitResponse)
 }
 

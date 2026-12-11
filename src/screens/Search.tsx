@@ -8,7 +8,7 @@ import './Search.css'
 /** Lower-case, accents removed, so "Café" matches "cafe". */
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-/** True when every word typed appears somewhere in `text` ("wool coat" finds "Winter coat No.2 · 100% wool"). */
+/** True when every word typed appears somewhere in `text` ("wool coat" finds "Coat No.2 · 100% wool"). */
 function matches(query: string, ...text: (string | undefined)[]) {
   const words = normalize(query).split(/\s+/).filter(Boolean)
   const haystack = normalize(text.filter(Boolean).join(' '))

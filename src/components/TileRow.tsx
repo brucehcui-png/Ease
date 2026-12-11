@@ -12,7 +12,7 @@ export interface TileItem {
 
 /**
  * A titled row of 131 × 130 tiles that scrolls sideways, e.g. "Similar categories"
- * or "Other winter coats". Pictures are scaled to fit `thumb` (from Figma).
+ * or "Other coats". Pictures are scaled to fit `thumb` (from Figma).
  */
 export default function TileRow({ title, items, thumb, onOpen }: {
   title: string

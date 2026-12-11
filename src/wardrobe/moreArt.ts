@@ -10,7 +10,6 @@ import lightJeans from '../assets/illustrations/light-jeans.svg'
 import wideJeans from '../assets/illustrations/wide-jeans.svg'
 import stripedShirt from '../assets/illustrations/striped-shirt.svg'
 import flannelShirt from '../assets/illustrations/flannel-shirt.svg'
-import tShirt from '../assets/illustrations/t-shirt.svg'
 import denimShorts from '../assets/illustrations/denim-shorts.svg'
 import athleticShorts from '../assets/illustrations/athletic-shorts.svg'
 import linenShorts from '../assets/illustrations/linen-shorts.svg'
@@ -42,7 +41,6 @@ export const MORE_ART: Record<string, Illustration[]> = {
   shirts: [
     { src: stripedShirt, width: 84, height: 92, look: 'blue and white striped oxford shirt' },
     { src: flannelShirt, width: 84, height: 92, look: 'red plaid flannel shirt' },
-    { src: tShirt, width: 84, height: 92, look: 'sage green t-shirt' },
   ],
   shorts: [
     { src: denimShorts, width: 56, height: 68, look: 'denim cut-off shorts' },

@@ -9,7 +9,7 @@ import { usePieces } from '../wardrobe/pieces'
 import './Pieces.css'
 
 /**
- * Figma frame 83:1354: the pieces you own in one category ("Winter coat No.1"…),
+ * Figma frame 83:1354: the pieces you own in one category ("Coat No.1"…),
  * then a "+" tag that adds the next numbered piece, then similar categories.
  * Photos are added per piece, from its Details.
  */

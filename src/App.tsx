@@ -6,7 +6,7 @@ import PieceDetail from './screens/PieceDetail'
 import Pieces from './screens/Pieces'
 import Search from './screens/Search'
 import Wardrobe from './screens/Wardrobe'
-import { useCategories } from './wardrobe/categories'
+import { useCategories, currentCategoryId } from './wardrobe/categories'
 
 export default function App() {
   const { route, navigate, back } = useRouter()
@@ -42,7 +42,7 @@ function Screen({ route, navigate, back }: ReturnType<typeof useRouter>) {
     case 'category':
     case 'pieces':
     case 'piece': {
-      const category = categories.find(c => c.id === route.id)
+      const category = categories.find(c => c.id === currentCategoryId(route.id))
       if (!category) {
         // Unknown or deleted category: fall back to the wardrobe.
         queueMicrotask(() => navigate({ name: 'wardrobe' }, { replace: true }))

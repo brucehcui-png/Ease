@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
-import jacket from '../assets/illustrations/jacket.svg'
+import peacoat from '../assets/illustrations/peacoat.svg'
+import tShirt from '../assets/illustrations/t-shirt.svg'
 import pants from '../assets/illustrations/pants.svg'
 import hoodie from '../assets/illustrations/hoodie.svg'
 import jeans from '../assets/illustrations/jeans.svg'
@@ -19,7 +20,7 @@ export interface Illustration {
 export interface Category {
   id: string
   label: string
-  /** What one piece is called: "Winter coat" → "Winter coat No.1". */
+  /** What one piece is called: "Coat" → "Coat No.1". */
   pieceName: string
   /** Default drawing shown until the user photographs their own pieces. */
   illustration: Illustration | null
@@ -27,27 +28,43 @@ export interface Category {
   custom?: boolean
 }
 
-/** Built-in categories, in the order shown in Figma. */
+/**
+ * The ten main categories of the capsule wardrobe. What belongs where:
+ *   T-shirts — tees, tanks, other casual tops · Shirts — button-ups, blouses, polos
+ *   Sweaters — sweaters, cardigans, hoodies, crewnecks · Pants — trousers, chinos, cargos (not denim)
+ *   Jeans — denim · Shorts — casual and tailored · Skirts — any length
+ *   Dresses — dresses, jumpsuits, rompers, overalls · Jackets — thinner layers · Coats — winter coats
+ * Drawings are placeholders until the final illustrations arrive; Skirts and Dresses have none yet.
+ */
 export const BUILT_IN_CATEGORIES: Category[] = [
-  { id: 'winter-coats', label: 'Winter coats', pieceName: 'Winter coat', illustration: { src: jacket, width: 107, height: 107, look: 'sage green zip-up bomber jacket' } },
-  { id: 'pants', label: 'Pants', pieceName: 'Pants', illustration: { src: pants, width: 41, height: 101, look: 'grey jogger sweatpants' } },
-  { id: 'sweaters', label: 'Sweaters', pieceName: 'Sweater', illustration: { src: hoodie, width: 66, height: 97, look: 'pale yellow hoodie' } },
-  { id: 'jeans', label: 'Jeans', pieceName: 'Jeans', illustration: { src: jeans, width: 44, height: 103, look: 'light-wash straight-leg jeans' } },
+  { id: 't-shirts', label: 'T-shirts', pieceName: 'T-shirt', illustration: { src: tShirt, width: 84, height: 92, look: 'sage green t-shirt' } },
   { id: 'shirts', label: 'Shirts', pieceName: 'Shirt', illustration: { src: shirt, width: 81, height: 90, look: 'white button-up shirt' } },
+  { id: 'sweaters', label: 'Sweaters', pieceName: 'Sweater', illustration: { src: hoodie, width: 66, height: 97, look: 'pale yellow hoodie' } },
+  { id: 'pants', label: 'Pants', pieceName: 'Pants', illustration: { src: pants, width: 41, height: 101, look: 'grey jogger sweatpants' } },
+  { id: 'jeans', label: 'Jeans', pieceName: 'Jeans', illustration: { src: jeans, width: 44, height: 103, look: 'light-wash straight-leg jeans' } },
   { id: 'shorts', label: 'Shorts', pieceName: 'Shorts', illustration: { src: shorts, width: 54, height: 72, look: 'khaki chino shorts' } },
-  // In the filter frame but has no drawing in Figma yet.
+  { id: 'skirts', label: 'Skirts', pieceName: 'Skirt', illustration: null },
+  { id: 'dresses', label: 'Dresses', pieceName: 'Dress', illustration: null },
   { id: 'jackets', label: 'Jackets', pieceName: 'Jacket', illustration: { src: denimJacket, width: 107, height: 95, look: 'mid-blue denim jacket' } },
+  { id: 'coats', label: 'Coats', pieceName: 'Coat', illustration: { src: peacoat, width: 110, height: 108, look: 'camel double-breasted wool peacoat' } },
 ]
+
+/** Old category ids that now live under another id (links saved before the rename still work). */
+const RENAMED: Record<string, string> = { 'winter-coats': 'coats' }
+export const currentCategoryId = (id: string) => RENAMED[id] ?? id
 
 /** "Similar categories" on a category's page, most related first. */
 const SIMILAR: Record<string, string[]> = {
-  'winter-coats': ['sweaters', 'jeans', 'pants', 'jackets'],
-  jackets: ['winter-coats', 'sweaters', 'shirts', 'jeans'],
-  sweaters: ['shirts', 'winter-coats', 'jeans', 'pants'],
-  shirts: ['sweaters', 'pants', 'jeans', 'shorts'],
-  pants: ['jeans', 'shorts', 'shirts', 'sweaters'],
-  jeans: ['pants', 'shorts', 'shirts', 'sweaters'],
-  shorts: ['jeans', 'pants', 'shirts', 'sweaters'],
+  't-shirts': ['shirts', 'shorts', 'jeans', 'sweaters'],
+  shirts: ['t-shirts', 'sweaters', 'pants', 'jeans'],
+  sweaters: ['shirts', 'coats', 'jeans', 'pants'],
+  pants: ['jeans', 'shorts', 'skirts', 'shirts'],
+  jeans: ['pants', 'shorts', 'skirts', 't-shirts'],
+  shorts: ['t-shirts', 'jeans', 'skirts', 'pants'],
+  skirts: ['dresses', 'shorts', 't-shirts', 'shirts'],
+  dresses: ['skirts', 'jackets', 'sweaters', 'coats'],
+  jackets: ['coats', 'sweaters', 't-shirts', 'jeans'],
+  coats: ['jackets', 'sweaters', 'jeans', 'pants'],
 }
 
 export function similarTo(category: Category, all: Category[]): Category[] {
@@ -68,7 +85,10 @@ const CUSTOM_KEY = 'ease.customCategories'
 function readCustom(): Category[] {
   try {
     const saved = JSON.parse(localStorage.getItem(CUSTOM_KEY) ?? '[]') as { id: string; label: string }[]
-    return saved.map(c => ({ ...c, pieceName: c.label, illustration: null, custom: true }))
+    // A category the user added that is now built in (say "Dresses") shows once, as the built-in one.
+    return saved
+      .filter(c => !BUILT_IN_CATEGORIES.some(b => b.id === c.id || b.label.toLowerCase() === c.label.toLowerCase()))
+      .map(c => ({ ...c, pieceName: c.label, illustration: null, custom: true }))
   } catch { return [] }
 }
 

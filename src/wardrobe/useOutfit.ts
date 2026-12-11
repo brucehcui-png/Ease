@@ -117,7 +117,7 @@ export function useOutfit(weather: WeatherSnapshot | null, pieces: PieceView[] |
     if (!weather || !pieces) return null
     if (answer?.key === key) {
       const chosen = answer.pieceIds.map(id => pieces.find(p => p.id === id)).filter((p): p is PieceView => !!p)
-      if (chosen.length >= 2) {
+      if (chosen.length >= 2 || chosen.some(p => p.categoryId === 'dresses')) {
         return {
           source: 'stylist',
           note: answer.note,

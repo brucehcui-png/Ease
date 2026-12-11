@@ -9,12 +9,13 @@ import peacoat from '../assets/illustrations/peacoat.svg'
 import parka from '../assets/illustrations/parka.svg'
 import puffer from '../assets/illustrations/puffer.svg'
 import duffleCoat from '../assets/illustrations/duffle-coat.svg'
+import denimJacket from '../assets/illustrations/denim-jacket.svg'
 
 /** One item of clothing the user owns. */
 export interface Piece {
   id: string
   categoryId: string
-  /** e.g. "Winter coat No.1" */
+  /** e.g. "Coat No.1" */
   name: string
   /** Its number within the category, used for the default name. */
   number: number
@@ -36,11 +37,16 @@ export interface PieceView extends Piece {
   illustration?: Illustration
 }
 
-/** Drawings for the starter pieces (Figma frame 83:1354), at their design size. */
+const PEACOAT: Illustration = { src: peacoat, width: 110, height: 108, look: 'camel double-breasted wool peacoat' }
+const PARKA: Illustration = { src: parka, width: 110, height: 112, look: 'olive parka with a fur-trimmed hood' }
+const PUFFER: Illustration = { src: puffer, width: 110, height: 102, look: 'navy quilted puffer jacket' }
+const DUFFLE: Illustration = { src: duffleCoat, width: 110, height: 106, look: 'rust duffle coat with toggles' }
+
+/** Drawings for the three starter coats. Keys are stored with the pieces, so they keep their old names. */
 const STARTER_ART: Record<string, Illustration> = {
-  'winter-coat-1': { src: jacket, width: 107, height: 107, look: 'sage green zip-up bomber jacket' },
-  'winter-coat-2': { src: truckerJacket, width: 111, height: 101, look: 'tan corduroy trucker jacket' },
-  'winter-coat-3': { src: varsityJacket, width: 131, height: 96, look: 'black varsity jacket with white sleeves' },
+  'winter-coat-1': PEACOAT,
+  'winter-coat-2': PARKA,
+  'winter-coat-3': PUFFER,
 }
 
 /**
@@ -49,12 +55,13 @@ const STARTER_ART: Record<string, Illustration> = {
  * Other categories use their own drawing followed by MORE_ART (moreArt.ts).
  */
 const PLACEHOLDER_ART: Record<string, Illustration[]> = {
-  'winter-coats': [
-    STARTER_ART['winter-coat-1'], STARTER_ART['winter-coat-2'], STARTER_ART['winter-coat-3'],
-    { src: peacoat, width: 110, height: 108, look: 'camel double-breasted wool peacoat' },
-    { src: parka, width: 110, height: 112, look: 'olive parka with a fur-trimmed hood' },
-    { src: puffer, width: 110, height: 102, look: 'navy quilted puffer jacket' },
-    { src: duffleCoat, width: 110, height: 106, look: 'rust duffle coat with toggles' },
+  coats: [PEACOAT, PARKA, PUFFER, DUFFLE],
+  jackets: [
+    { src: denimJacket, width: 107, height: 95, look: 'mid-blue denim jacket' },
+    { src: jacket, width: 107, height: 107, look: 'sage green zip-up bomber jacket' },
+    { src: truckerJacket, width: 111, height: 101, look: 'tan corduroy trucker jacket' },
+    { src: varsityJacket, width: 131, height: 96, look: 'black varsity jacket with white sleeves' },
+    ...MORE_ART.jackets,
   ],
 }
 
@@ -70,8 +77,8 @@ function artFor(piece: Piece, category: Category | undefined): Illustration | un
 /** Pieces the wardrobe starts with, so it isn't empty on first open. */
 const STARTER_PIECES: Piece[] = [1, 2, 3].map(n => ({
   id: `starter-winter-coat-${n}`,
-  categoryId: 'winter-coats',
-  name: `Winter coat No.${n}`,
+  categoryId: 'coats',
+  name: `Coat No.${n}`,
   number: n,
   art: `winter-coat-${n}`,
   createdAt: n, // oldest, so they stay first
@@ -83,12 +90,25 @@ let seeding: Promise<void> | null = null
 /** Add the starter pieces once. If the user removes them later, they stay removed. */
 function ensureStarterPieces(): Promise<void> {
   seeding ??= (async () => {
+    await moveWinterCoatsToCoats()
     try { if (localStorage.getItem(SEEDED_KEY)) return } catch { return }
     // Fixed ids, so running this twice can't create duplicates.
     for (const piece of STARTER_PIECES) await put(STORES.pieces, piece)
     try { localStorage.setItem(SEEDED_KEY, '1') } catch { /* storage blocked */ }
   })()
   return seeding
+}
+
+/**
+ * "Winter coats" became "Coats": move saved pieces over, keeping their photos and
+ * details, and rename "Winter coat No.2" to "Coat No.2" (names the user typed stay).
+ */
+async function moveWinterCoatsToCoats() {
+  const old = await getAllByIndex<Piece>(STORES.pieces, 'categoryId', 'winter-coats')
+  for (const piece of old) {
+    const name = piece.name.replace(/^Winter coat No\.(\d+)$/, 'Coat No.$1')
+    await put(STORES.pieces, { ...piece, categoryId: 'coats', name })
+  }
 }
 
 const MAX_PHOTO_EDGE = 1200
@@ -170,7 +190,7 @@ export function usePieces(category: Category) {
   }, [category])
 
   /**
-   * Add the next numbered piece ("Winter coat No.4"). It starts with a
+   * Add the next numbered piece ("Coat No.4"). It starts with a
    * placeholder drawing (see PLACEHOLDER_ART); a photo can be added from its Details.
    */
   const addPiece = useCallback(async () => {
