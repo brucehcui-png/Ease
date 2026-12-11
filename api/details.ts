@@ -28,7 +28,7 @@ const SCHEMA = {
 
 const INSTRUCTIONS = `You read clothing care labels for Ease, a wardrobe app.
 The first photo is the garment's care label (sewn-in label or shop tag). A second photo of the whole garment may follow.
-- Material: copy the fibre content from the label, in English, lowercase fibre names, percentages first ("100% wool", "60% cotton, 40% polyester"). If several parts are listed (shell, lining), give the main fabric first, e.g. "shell: 100% wool; lining: 100% viscose".
+- Material: copy the fibre content from the label, in English, lowercase fibre names, percentages first ("100% wool", "60% cotton, 40% polyester"). Write fibre names out in full, never as codes or in another language: PES/PL → polyester, CO → cotton, EL/EA → elastane, WO → wool, LI → linen, VI/CV → viscose, PA → polyamide (nylon), "baumwolle"/"coton"/"algodón" → cotton. If several parts are listed (shell, lining), give the main fabric first, e.g. "shell: 100% wool; lining: 100% viscose".
 - Care: summarise the washing, drying, ironing and bleaching instructions in short plain English, translating any care symbols.
 - Only report what the label shows. If the label is unreadable or missing something, leave that field as an empty string — do not guess.
 Reply with JSON only.`

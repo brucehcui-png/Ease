@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { fit, type Illustration } from '../wardrobe/categories'
 import type { PieceChanges, PieceView } from '../wardrobe/pieces'
 import { readCareLabel } from '../wardrobe/readLabel'
@@ -27,6 +27,7 @@ export default function PieceDetailsCard({ piece, guide, transitionName, onClose
   const [cameraOpen, setCameraOpen] = useState(false)
   const [reading, setReading] = useState(false)
   const [piecePhoto, setPiecePhoto] = useState<File | null>(null)
+  const confirmReplace = useRef<HTMLDialogElement>(null)
 
   /** Gemini reads the label; it only fills fields that are still empty, never what you typed. */
   async function readLabel(label: File) {
@@ -67,7 +68,20 @@ export default function PieceDetailsCard({ piece, guide, transitionName, onClose
       </dl>
 
       <IconButton className="details-card__camera" icon="camera" label="Take a photo of this piece"
-        active={cameraOpen} onClick={() => setCameraOpen(true)} />
+        active={cameraOpen}
+        // Once there's a photo, ask before starting over so it isn't replaced by accident.
+        onClick={() => (piece.photoUrl ? confirmReplace.current?.showModal() : setCameraOpen(true))} />
+
+      <dialog ref={confirmReplace} className="dialog"
+        onClick={e => e.target === confirmReplace.current && confirmReplace.current?.close()}>
+        <p className="dialog__label">Take a new photo to replace the current one?</p>
+        <div className="dialog__actions">
+          <button type="button" className="pill-button pill-button--ghost"
+            onClick={() => confirmReplace.current?.close()}>Cancel</button>
+          <button type="button" className="pill-button"
+            onClick={() => { confirmReplace.current?.close(); setCameraOpen(true) }}>Replace</button>
+        </div>
+      </dialog>
 
       {cameraOpen && (
         <PhotoFlow title={piece.name} guideSrc={guide?.src}
@@ -91,11 +105,23 @@ function Field({ id, label, value, placeholder, onSave }: {
     <div className="details-card__field">
       <dt><label htmlFor={inputId}>{label}</label></dt>
       <dd>
-        <input key={value ?? ''} id={inputId} className="details-card__input" defaultValue={value ?? ''} placeholder={placeholder}
+        {/* A textarea so long text (a full care label) wraps onto more lines instead of being cut off. */}
+        <textarea key={value ?? ''} ref={fitHeight} id={inputId} className="details-card__input" rows={1}
+          defaultValue={value ?? ''} placeholder={placeholder}
           autoComplete="off" enterKeyHint="done"
-          onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
+          onInput={e => fitHeight(e.currentTarget)}
+          onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
           onBlur={e => { const v = e.currentTarget.value.trim(); if (v !== (value ?? '')) onSave(v) }} />
       </dd>
     </div>
   )
+}
+
+/** Grow the field to fit its text. It's drawn at 81.25% scale, so the space it takes is trimmed to match. */
+function fitHeight(el: HTMLTextAreaElement | null) {
+  if (!el) return
+  el.style.height = 'auto'
+  const h = el.scrollHeight
+  el.style.height = `${h}px`
+  el.style.marginBottom = `${-h * (1 - 0.8125)}px`
 }
