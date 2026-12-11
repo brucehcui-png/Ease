@@ -66,7 +66,7 @@ function AddCategoryDialog({ ref, onAdd }: {
     <dialog ref={ref} className="dialog" onClick={e => e.target === ref.current && ref.current?.close()}>
       <form onSubmit={submit}>
         <label className="dialog__label" htmlFor="new-category">New category</label>
-        <input id="new-category" className="dialog__input dialog__input--text" autoComplete="off"
+        <input id="new-category" className="dialog__input" autoComplete="off"
           maxLength={24} placeholder="Dresses" value={value} onChange={e => setValue(e.target.value)} />
         <div className="dialog__actions">
           <button type="button" className="pill-button pill-button--ghost" onClick={() => ref.current?.close()}>Cancel</button>

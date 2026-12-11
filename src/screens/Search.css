@@ -34,7 +34,6 @@
 }
 
 .search__input::placeholder { color: var(--color-ink); opacity: 0.5; font-weight: 400; }
-.search__input:focus { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 
 .search__hint {
   margin: 48px 8px 0;

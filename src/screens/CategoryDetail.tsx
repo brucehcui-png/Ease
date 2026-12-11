@@ -27,8 +27,8 @@ export default function CategoryDetail({ category, categories, onAddCategory, on
           onPickAll={onOpenWardrobe} />
       ) : (
         <>
-          <BigTag label={category.label} illustration={category.illustration}
-            transitionName={`tag-${category.id}`} onDetails={onOpenDetails} />
+          <BigTag kind="category" label={category.label} illustration={category.illustration}
+            transitionName={`tag-${category.id}`} onPrimary={onOpenDetails} />
           <TileRow title="Similar Categories" thumb={{ width: 59, height: 103 }} onOpen={id => onOpenCategory(id)}
             onViewAll={onOpenWardrobe}
             items={similarTo(category, categories).map(c => ({

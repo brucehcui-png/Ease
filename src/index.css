@@ -51,10 +51,13 @@ button {
   cursor: pointer;
 }
 
-button:focus-visible, input:focus-visible {
+button:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;
 }
+
+/* Text fields keep just their own ink outline when typing in them (no second ring). */
+input:focus { outline: none; }
 
 img { display: block; }
 
@@ -123,4 +126,22 @@ img { display: block; }
 .details-card:active,
 .tile-row__tile:active {
   background-color: var(--color-tag);
+}
+
+/* "View all" links: the text itself turns mint on hover (mouse) or press (touch). */
+.outfit__link,
+.tile-row__link {
+  transition: color 0.15s ease;
+}
+
+@media (hover: hover) {
+  .outfit__link:hover,
+  .tile-row__link:hover {
+    color: var(--color-tag);
+  }
+}
+
+.outfit__link:active,
+.tile-row__link:active {
+  color: var(--color-tag);
 }

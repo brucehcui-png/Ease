@@ -4,14 +4,28 @@ import './BigTag.css'
 
 const ART_BOX = 244
 
-/** The 358 × 412 enlarged tag: hole, large picture, Edit / Details. */
-export default function BigTag({ label, illustration, photoUrl, transitionName, onEdit, onDetails }: {
+/** The two buttons per kind of tag: grey, then blue. */
+const BUTTONS = {
+  category: ['Edit', 'Details'],
+  piece: ['Delete', 'Details'],
+  donated: ['Delete', 'Bring back'],
+} as const
+
+/**
+ * The 358 × 412 enlarged tag: hole, large picture, and two buttons —
+ * Edit / Details on a category, Delete / Details on a piece,
+ * Delete / Bring back on a donated piece.
+ */
+export default function BigTag({ kind, label, illustration, photoUrl, transitionName, onSecondary, onPrimary }: {
+  kind: keyof typeof BUTTONS
   label: string
   illustration?: Illustration | null
   photoUrl?: string
   transitionName: string
-  onEdit?: () => void
-  onDetails?: () => void
+  /** The grey button: Edit (category) or Delete (piece). */
+  onSecondary?: () => void
+  /** The blue button: Details, or Bring back on a donated piece. */
+  onPrimary?: () => void
 }) {
   const size = illustration && fit(illustration, ART_BOX, ART_BOX)
   return (
@@ -25,8 +39,8 @@ export default function BigTag({ label, illustration, photoUrl, transitionName, 
             : <p className="big-tag__name">{label}</p>}
       </div>
       <div className="big-tag__actions">
-        <button className="tag-button" onClick={onEdit}>Edit</button>
-        <button className="tag-button tag-button--primary" onClick={onDetails}>Details</button>
+        <button className="tag-button" onClick={onSecondary}>{BUTTONS[kind][0]}</button>
+        <button className="tag-button tag-button--primary" onClick={onPrimary}>{BUTTONS[kind][1]}</button>
       </div>
     </section>
   )

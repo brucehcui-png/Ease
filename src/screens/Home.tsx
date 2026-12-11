@@ -34,7 +34,7 @@ interface HomeProps {
 export default function Home({ categories, onViewAll, onOpenPiece, onOpenPieces }: HomeProps) {
   const { state, zip, setZip, retry, locate } = useWeather()
   const { unit, setUnit } = useUnit()
-  const pieces = useAllPieces(categories)
+  const pieces = useAllPieces()
   const outfit = useOutfit(state.status === 'ready' ? state.weather : null, pieces, categories)
   const openSearch = useOpenSearch()
   const zipDialog = useRef<HTMLDialogElement>(null)

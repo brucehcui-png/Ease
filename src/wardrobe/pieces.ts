@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { STORES, getAll, getAllByIndex, put, remove, requestPersistence } from '../storage/db'
 import { BUILT_IN_CATEGORIES, type Category, type Illustration } from './categories'
-import { ART, STARTER_ART, type ArtKey } from './art'
+import { ART, HANGER, STARTER_ART, type ArtKey } from './art'
 
 /** One item of clothing the user owns. */
 export interface Piece {
@@ -19,6 +19,8 @@ export interface Piece {
   material?: string
   care?: string
   createdAt: number
+  /** When the user donated it. Donated pieces leave the wardrobe but are kept for the donated list. */
+  donatedAt?: number
 }
 
 export type PieceChanges = Partial<Pick<Piece, 'name' | 'material' | 'care'>>
@@ -29,10 +31,13 @@ export interface PieceView extends Piece {
   illustration?: Illustration
 }
 
-/** The drawing a piece shows until it has a photo. */
-function artFor(piece: Piece, category: Category | undefined): Illustration | undefined {
+/**
+ * The drawing a piece shows until it has a photo: starter pieces have their own;
+ * pieces added with the + card show the empty hanger, in every category.
+ */
+function artFor(piece: Piece): Illustration {
   if (piece.art && piece.art in ART) return ART[piece.art as ArtKey]
-  return category?.illustration ?? undefined
+  return HANGER
 }
 
 /** Pieces the wardrobe starts with: one per drawing in STARTER_ART ("T-shirt No.1"…). */
@@ -135,9 +140,9 @@ async function preparePhoto(file: File): Promise<Blob> {
 
 /**
  * Every piece in the wardrobe, for search. Each gets its photo, else its
- * starter drawing, else its category's drawing — the same as on its own page.
+ * own drawing (see artFor) — the same as on its own page.
  */
-export function useAllPieces(categories: Category[]) {
+export function useAllPieces() {
   const [stored, setStored] = useState<{ piece: Piece; photoUrl?: string }[] | null>(null)
 
   useEffect(() => {
@@ -158,16 +163,18 @@ export function useAllPieces(categories: Category[]) {
     return () => { cancelled = true; urls.forEach(URL.revokeObjectURL) }
   }, [])
 
-  return useMemo<PieceView[] | null>(() => stored && stored.map(({ piece, photoUrl }) => ({
-    ...piece,
-    photoUrl,
-    illustration: artFor(piece, categories.find(c => c.id === piece.categoryId)),
-  })), [stored, categories])
+  return useMemo<PieceView[] | null>(() => stored && stored
+    .filter(({ piece }) => !piece.donatedAt)
+    .map(({ piece, photoUrl }) => ({ ...piece, photoUrl, illustration: artFor(piece) })), [stored])
 }
 
 /** All pieces in one category, oldest first, with add support. */
 export function usePieces(category: Category) {
-  const [pieces, setPieces] = useState<PieceView[] | null>(null)
+  /** Every piece in the category, donated ones included (they still hold their numbers). */
+  const [all, setPieces] = useState<PieceView[] | null>(null)
+  const pieces = useMemo(() => all && all.filter(p => !p.donatedAt), [all])
+  /** This category's donated pieces, for its "Donated" row. */
+  const donated = useMemo(() => all && all.filter(p => p.donatedAt), [all])
   /** Photo URLs created for this category; released when leaving it. */
   const urls = useRef<string[]>([])
   const photoUrl = (blob: Blob) => { const u = URL.createObjectURL(blob); urls.current.push(u); return u }
@@ -181,7 +188,7 @@ export function usePieces(category: Category) {
         setPieces(list.sort((a, b) => a.createdAt - b.createdAt).map(p => ({
           ...p,
           photoUrl: p.photo ? photoUrl(p.photo) : undefined,
-          illustration: artFor(p, category),
+          illustration: artFor(p),
         })))
       })
       .catch(() => { if (!cancelled) setPieces([]) })
@@ -194,10 +201,11 @@ export function usePieces(category: Category) {
 
   /**
    * Add the next numbered piece ("Coat No.4"). It starts with a
-   * its category's drawing; a photo can be added from its Details.
+   * the hanger drawing; a photo can be added from its Details.
    */
   const addPiece = useCallback(async () => {
-    const current = pieces ?? []
+    const current = all ?? []
+    // Count donated pieces too, so a new piece never reuses a donated one's name.
     const number = current.reduce((max, p) => Math.max(max, p.number), 0) + 1
     const piece: Piece = {
       id: crypto.randomUUID(),
@@ -208,9 +216,9 @@ export function usePieces(category: Category) {
     }
     await put(STORES.pieces, piece)
     requestPersistence()
-    setPieces([...current, { ...piece, illustration: artFor(piece, category) }])
+    setPieces([...current, { ...piece, illustration: artFor(piece) }])
     return piece
-  }, [category, pieces])
+  }, [category, all])
 
   /** Save edits to text fields (material, care…). */
   const updatePiece = useCallback(async (id: string, changes: PieceChanges) => {
@@ -236,5 +244,31 @@ export function usePieces(category: Category) {
     setPieces(list => list?.map(p => (p.id === id ? { ...next, photoUrl: url } : p)) ?? null)
   }, [pieces])
 
-  return { pieces, addPiece, updatePiece, replacePhoto }
+  /** Remove a piece for good, photo and details included. Starter pieces stay removed. */
+  const deletePiece = useCallback(async (id: string) => {
+    await remove(STORES.pieces, id)
+    setPieces(list => list?.filter(p => p.id !== id) ?? null)
+  }, [])
+
+  /** Take a piece out of the wardrobe but keep it, photo and details included, on the donated list. */
+  const donatePiece = useCallback(async (id: string) => {
+    const current = all?.find(p => p.id === id)
+    if (!current) return
+    const { photoUrl: url, illustration, ...stored } = current
+    const next: Piece = { ...stored, donatedAt: Date.now() }
+    await put(STORES.pieces, next)
+    setPieces(list => list?.map(p => (p.id === id ? { ...next, photoUrl: url, illustration } : p)) ?? null)
+  }, [all])
+
+  /** Put a donated piece back in the wardrobe, with its number, photo and details. */
+  const restorePiece = useCallback(async (id: string) => {
+    const current = all?.find(p => p.id === id)
+    if (!current) return
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { photoUrl: url, illustration, donatedAt: _donatedAt, ...stored } = current
+    await put(STORES.pieces, stored)
+    setPieces(list => list?.map(p => (p.id === id ? { ...stored, photoUrl: url, illustration } : p)) ?? null)
+  }, [all])
+
+  return { pieces, donated, addPiece, updatePiece, replacePhoto, deletePiece, donatePiece, restorePiece }
 }

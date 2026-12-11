@@ -29,7 +29,7 @@ export default function Search({ categories, onOpenCategory, onOpenPiece, onBack
   // Kept in history so Back from a result returns to the same search.
   const [query, setQuery] = useState<string>(() => history.state?.searchQuery ?? '')
   const input = useRef<HTMLInputElement>(null)
-  const pieces = useAllPieces(categories)
+  const pieces = useAllPieces()
 
   useEffect(() => { input.current?.focus() }, [])
   useEffect(() => {

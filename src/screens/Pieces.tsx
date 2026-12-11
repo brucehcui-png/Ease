@@ -10,7 +10,7 @@ import './Pieces.css'
 
 /**
  * Figma frame 83:1354: the pieces you own in one category ("Coat No.1"…),
- * then a "+" tag that adds the next numbered piece, then similar categories.
+ * then a "+" tag that adds the next numbered piece, then donated pieces, then similar categories.
  * Photos are added per piece, from its Details.
  */
 export default function Pieces({ category, categories, onAddCategory, onOpenPieces, onOpenPiece, onOpenWardrobe }: {
@@ -22,7 +22,7 @@ export default function Pieces({ category, categories, onAddCategory, onOpenPiec
   onOpenWardrobe: () => void
 }) {
   const [filterOpen, setFilterOpen] = useState(false)
-  const { pieces, addPiece } = usePieces(category)
+  const { pieces, donated, addPiece } = usePieces(category)
   const [adding, setAdding] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -71,6 +71,13 @@ export default function Pieces({ category, categories, onAddCategory, onOpenPiec
             </ul>
           )}
           {error && <p className="pieces__error pieces__inset" role="alert">{error}</p>}
+
+          {/* Pieces donated from this category; open one to bring it back or delete it. Hidden when empty. */}
+          <TileRow title="Donated" thumb={{ width: 100, height: 79 }} onOpen={id => onOpenPiece(id)}
+            items={(donated ?? []).map(p => ({
+              id: p.id, label: p.name, illustration: p.illustration, photoUrl: p.photoUrl,
+              transitionName: `piece-${p.id}`,
+            }))} />
 
           <TileRow title="Similar Categories" thumb={{ width: 59, height: 103 }} onOpen={id => onOpenPieces(id)}
             onViewAll={onOpenWardrobe}
