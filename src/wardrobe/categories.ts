@@ -1,12 +1,14 @@
 import { useCallback, useState } from 'react'
-import peacoat from '../assets/illustrations/peacoat.svg'
-import tShirt from '../assets/illustrations/t-shirt.svg'
+import tShirts from '../assets/illustrations/t-shirts.svg'
+import shirts from '../assets/illustrations/shirts.svg'
+import sweaters from '../assets/illustrations/sweaters.svg'
 import pants from '../assets/illustrations/pants.svg'
-import hoodie from '../assets/illustrations/hoodie.svg'
 import jeans from '../assets/illustrations/jeans.svg'
-import shirt from '../assets/illustrations/shirt.svg'
 import shorts from '../assets/illustrations/shorts.svg'
-import denimJacket from '../assets/illustrations/denim-jacket.svg'
+import skirts from '../assets/illustrations/skirts.svg'
+import dresses from '../assets/illustrations/dresses.svg'
+import jackets from '../assets/illustrations/jackets.svg'
+import coats from '../assets/illustrations/coats.svg'
 
 export interface Illustration {
   src: string
@@ -34,19 +36,18 @@ export interface Category {
  *   Sweaters — sweaters, cardigans, hoodies, crewnecks · Pants — trousers, chinos, cargos (not denim)
  *   Jeans — denim · Shorts — casual and tailored · Skirts — any length
  *   Dresses — dresses, jumpsuits, rompers, overalls · Jackets — thinner layers · Coats — winter coats
- * Drawings are placeholders until the final illustrations arrive; Skirts and Dresses have none yet.
  */
 export const BUILT_IN_CATEGORIES: Category[] = [
-  { id: 't-shirts', label: 'T-shirts', pieceName: 'T-shirt', illustration: { src: tShirt, width: 84, height: 92, look: 'sage green t-shirt' } },
-  { id: 'shirts', label: 'Shirts', pieceName: 'Shirt', illustration: { src: shirt, width: 81, height: 90, look: 'white button-up shirt' } },
-  { id: 'sweaters', label: 'Sweaters', pieceName: 'Sweater', illustration: { src: hoodie, width: 66, height: 97, look: 'pale yellow hoodie' } },
-  { id: 'pants', label: 'Pants', pieceName: 'Pants', illustration: { src: pants, width: 41, height: 101, look: 'grey jogger sweatpants' } },
-  { id: 'jeans', label: 'Jeans', pieceName: 'Jeans', illustration: { src: jeans, width: 44, height: 103, look: 'light-wash straight-leg jeans' } },
-  { id: 'shorts', label: 'Shorts', pieceName: 'Shorts', illustration: { src: shorts, width: 54, height: 72, look: 'khaki chino shorts' } },
-  { id: 'skirts', label: 'Skirts', pieceName: 'Skirt', illustration: null },
-  { id: 'dresses', label: 'Dresses', pieceName: 'Dress', illustration: null },
-  { id: 'jackets', label: 'Jackets', pieceName: 'Jacket', illustration: { src: denimJacket, width: 107, height: 95, look: 'mid-blue denim jacket' } },
-  { id: 'coats', label: 'Coats', pieceName: 'Coat', illustration: { src: peacoat, width: 110, height: 108, look: 'camel double-breasted wool peacoat' } },
+  { id: 't-shirts', label: 'T-shirts', pieceName: 'T-shirt', illustration: { src: tShirts, width: 86, height: 88, look: 'crewneck tee' } },
+  { id: 'shirts', label: 'Shirts', pieceName: 'Shirt', illustration: { src: shirts, width: 89, height: 99, look: 'button-up shirt' } },
+  { id: 'sweaters', label: 'Sweaters', pieceName: 'Sweater', illustration: { src: sweaters, width: 92, height: 91, look: 'ribbed sweater' } },
+  { id: 'pants', label: 'Pants', pieceName: 'Pants', illustration: { src: pants, width: 52, height: 106, look: 'tailored trousers' } },
+  { id: 'jeans', label: 'Jeans', pieceName: 'Jeans', illustration: { src: jeans, width: 53, height: 106, look: 'straight-leg jeans' } },
+  { id: 'shorts', label: 'Shorts', pieceName: 'Shorts', illustration: { src: shorts, width: 86, height: 75, look: 'casual shorts' } },
+  { id: 'skirts', label: 'Skirts', pieceName: 'Skirt', illustration: { src: skirts, width: 77, height: 98, look: 'midi skirt' } },
+  { id: 'dresses', label: 'Dresses', pieceName: 'Dress', illustration: { src: dresses, width: 58, height: 110, look: 'utility jumpsuit' } },
+  { id: 'jackets', label: 'Jackets', pieceName: 'Jacket', illustration: { src: jackets, width: 86, height: 85, look: 'denim trucker jacket' } },
+  { id: 'coats', label: 'Coats', pieceName: 'Coat', illustration: { src: coats, width: 91, height: 86, look: 'bomber jacket' } },
 ]
 
 /** Old category ids that now live under another id (links saved before the rename still work). */

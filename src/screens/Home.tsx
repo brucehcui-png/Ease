@@ -2,8 +2,8 @@ import { useRef, useState, type FormEvent } from 'react'
 import IconButton from '../components/IconButton'
 import '../components/Dialog.css'
 import tagHole from '../assets/icons/tag-hole.svg'
-import jacket from '../assets/illustrations/jacket.svg'
-import hoodie from '../assets/illustrations/hoodie.svg'
+import jackets from '../assets/illustrations/jackets.svg'
+import sweaters from '../assets/illustrations/sweaters.svg'
 import jeans from '../assets/illustrations/jeans.svg'
 import { adviceFor } from '../weather/advice'
 import WeatherIcon from '../components/WeatherIcon'
@@ -19,9 +19,9 @@ import './Home.css'
 
 /** Default category illustrations shown until the wardrobe has real items. */
 const DEFAULT_OUTFIT = [
-  { id: 'outerwear', label: 'Jacket', src: jacket, width: 71, height: 71 },
-  { id: 'tops', label: 'Hoodie', src: hoodie, width: 49, height: 71 },
-  { id: 'bottoms', label: 'Jeans', src: jeans, width: 33, height: 76 },
+  { id: 'outerwear', label: 'Jacket', src: jackets, width: 72, height: 71 },
+  { id: 'tops', label: 'Sweater', src: sweaters, width: 72, height: 71 },
+  { id: 'bottoms', label: 'Jeans', src: jeans, width: 38, height: 76 },
 ]
 
 interface HomeProps {
