@@ -18,12 +18,14 @@ export interface Piece {
   /** Free text from the Details screen. */
   material?: string
   care?: string
+  /** Anything else the user wants to remember about it. */
+  notes?: string
   createdAt: number
   /** When the user donated it. Donated pieces leave the wardrobe but are kept for the donated list. */
   donatedAt?: number
 }
 
-export type PieceChanges = Partial<Pick<Piece, 'name' | 'material' | 'care'>>
+export type PieceChanges = Partial<Pick<Piece, 'name' | 'material' | 'care' | 'notes'>>
 
 /** A piece ready to show: a temporary photo URL, or its drawing. */
 export interface PieceView extends Piece {

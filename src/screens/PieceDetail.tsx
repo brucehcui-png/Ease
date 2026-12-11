@@ -73,7 +73,7 @@ export default function PieceDetail({
       )}
 
       {/* Asks before deleting or donating; afterwards it's back to the category's pieces. */}
-      <dialog ref={confirmDelete} className="dialog"
+      <dialog ref={confirmDelete} className="dialog" autoFocus
         onClick={e => e.target === confirmDelete.current && confirmDelete.current?.close()}>
         <p className="dialog__label">Delete {piece.name}?</p>
         <div className="dialog__actions">

@@ -28,6 +28,8 @@ export default function PieceDetailsCard({ piece, guide, transitionName, onClose
   const [reading, setReading] = useState(false)
   const [piecePhoto, setPiecePhoto] = useState<File | null>(null)
   const confirmReplace = useRef<HTMLDialogElement>(null)
+  /** Fields are locked until the switch is on Edit, so nothing changes by accident. */
+  const [editing, setEditing] = useState(false)
 
   /** Gemini reads the label; it only fills fields that are still empty, never what you typed. */
   async function readLabel(label: File) {
@@ -58,21 +60,34 @@ export default function PieceDetailsCard({ piece, guide, transitionName, onClose
             : null}
       </div>
 
-      <dl className="details-card__fields">
-        <Field id="material" label="Material:" value={piece.material}
+      <dl className={`details-card__fields${editing ? ' is-editing' : ''}`}>
+        {editing && (
+          <Field id="name" label="Name:" value={piece.name} placeholder={piece.name} editing required
+            onSave={name => onSave({ name })} />
+        )}
+        <Field id="material" editing={editing} label="Material:" value={piece.material}
           placeholder={reading ? 'Reading label…' : 'e.g. 100% wool'}
           onSave={material => onSave({ material })} />
-        <Field id="care" label="Care Instruction:" value={piece.care}
+        <Field id="care" editing={editing} label="Care Instruction:" value={piece.care}
           placeholder={reading ? 'Reading label…' : 'e.g. dry clean only'}
           onSave={care => onSave({ care })} />
+        <Field id="notes" editing={editing} label="Notes:" value={piece.notes} placeholder="e.g. runs small"
+          onSave={notes => onSave({ notes })} />
       </dl>
 
-      <IconButton className="details-card__camera" icon="camera" label="Take a photo of this piece"
+      <div className="details-card__tools">
+      <button type="button" className="edit-switch" role="switch" aria-checked={editing}
+        aria-label="Edit details" onClick={() => setEditing(e => !e)}>
+        <span className={editing ? '' : 'edit-switch__on'}>View</span>
+        <span className={editing ? 'edit-switch__on' : ''}>Edit</span>
+      </button>
+      <IconButton icon="camera" label="Take a photo of this piece"
         active={cameraOpen}
         // Once there's a photo, ask before starting over so it isn't replaced by accident.
         onClick={() => (piece.photoUrl ? confirmReplace.current?.showModal() : setCameraOpen(true))} />
+      </div>
 
-      <dialog ref={confirmReplace} className="dialog"
+      <dialog ref={confirmReplace} className="dialog" autoFocus
         onClick={e => e.target === confirmReplace.current && confirmReplace.current?.close()}>
         <p className="dialog__label">Take a new photo to replace the current one?</p>
         <div className="dialog__actions">
@@ -93,8 +108,12 @@ export default function PieceDetailsCard({ piece, guide, transitionName, onClose
   )
 }
 
-function Field({ id, label, value, placeholder, onSave }: {
+function Field({ id, label, value, placeholder, editing, required, onSave }: {
   id: string
+  /** Can't be left empty: clearing it puts the old text back. */
+  required?: boolean
+  /** Off: the text can be read but not changed. */
+  editing: boolean
   label: string
   value?: string
   placeholder: string
@@ -107,11 +126,15 @@ function Field({ id, label, value, placeholder, onSave }: {
       <dd>
         {/* A textarea so long text (a full care label) wraps onto more lines instead of being cut off. */}
         <textarea key={value ?? ''} ref={fitHeight} id={inputId} className="details-card__input" rows={1}
-          defaultValue={value ?? ''} placeholder={placeholder}
+          defaultValue={value ?? ''} placeholder={placeholder} readOnly={!editing}
           autoComplete="off" enterKeyHint="done"
           onInput={e => fitHeight(e.currentTarget)}
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
-          onBlur={e => { const v = e.currentTarget.value.trim(); if (v !== (value ?? '')) onSave(v) }} />
+          onBlur={e => {
+            const v = e.currentTarget.value.trim()
+            if (required && !v) { e.currentTarget.value = value ?? ''; fitHeight(e.currentTarget); return }
+            if (v !== (value ?? '')) onSave(v)
+          }} />
       </dd>
     </div>
   )

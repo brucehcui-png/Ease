@@ -74,10 +74,47 @@
 }
 
 .details-card__input::placeholder { color: var(--color-text); opacity: 0.45; }
-.details-card__input:focus { outline: none; border-bottom-color: var(--color-ink); }
+.details-card__input:focus { outline: none; }
+.details-card__input[readonly] { cursor: default; }
+/* In Edit, a dashed line under each field shows it can be changed. */
+.is-editing .details-card__input { border-bottom-color: rgba(32, 35, 165, 0.35); }
+.is-editing .details-card__input:focus { border-bottom-color: var(--color-ink); }
 
 
-.details-card__camera {
+/* View / Edit switch and camera, side by side at the bottom of the card. */
+.details-card__tools {
   margin: auto auto 0;
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Same look as the weather card's °F / °C switch, at the size of the round icons. */
+.edit-switch {
+  display: inline-flex;
+  height: 34px;
+  padding: 2px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.edit-switch span {
+  display: grid;
+  place-items: center;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.edit-switch .edit-switch__on {
+  background: var(--color-ink);
+  color: var(--color-bg);
 }
 
