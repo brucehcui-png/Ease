@@ -64,3 +64,31 @@
 
 /* A button pushed to the left of the row (Delete, apart from Cancel / Save). */
 .dialog__start { margin-right: auto; }
+
+/* "Congrats!" after a new photo replaces a piece's picture. */
+.congrats {
+  position: fixed;
+  min-height: 350px;
+  padding: 56px 28px 40px;
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+.congrats[open] { display: flex; flex-direction: column; align-items: center; }
+.congrats__close { position: absolute; top: 14px; left: 14px; }
+.congrats__title {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 38px;
+  line-height: 1.2;
+}
+.congrats__text {
+  margin: 16px 0 0;
+  max-width: 260px;
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+.congrats__done { margin-top: auto; min-width: 110px; }

@@ -28,6 +28,9 @@ export default function PieceDetailsCard({ piece, guide, transitionName, onClose
   const [reading, setReading] = useState(false)
   const [piecePhoto, setPiecePhoto] = useState<File | null>(null)
   const confirmReplace = useRef<HTMLDialogElement>(null)
+  /** "Congrats!" once the camera closes after a new photo was saved. */
+  const congrats = useRef<HTMLDialogElement>(null)
+  const photoSaved = useRef(false)
   /** Fields are locked until the switch is on Edit, so nothing changes by accident. */
   const [editing, setEditing] = useState(false)
 
@@ -99,10 +102,22 @@ export default function PieceDetailsCard({ piece, guide, transitionName, onClose
 
       {cameraOpen && (
         <PhotoFlow title={piece.name} guideSrc={guide?.src}
-          onClose={() => setCameraOpen(false)}
-          onPiecePhoto={async file => { await onPhoto(file); setPiecePhoto(file) }}
+          onClose={() => {
+            setCameraOpen(false)
+            if (photoSaved.current) { photoSaved.current = false; congrats.current?.showModal() }
+          }}
+          onPiecePhoto={async file => { await onPhoto(file); setPiecePhoto(file); photoSaved.current = true }}
           onLabelPhoto={readLabel} />
       )}
+
+      <dialog ref={congrats} className="dialog congrats" autoFocus
+        onClick={e => e.target === congrats.current && congrats.current?.close()}>
+        <IconButton className="congrats__close" icon="close" label="Close" inverted
+          onClick={() => congrats.current?.close()} />
+        <p className="congrats__title">Congrats!</p>
+        <p className="congrats__text">You have successfully uploaded a picture</p>
+        <button type="button" className="pill-button congrats__done" onClick={() => congrats.current?.close()}>Done</button>
+      </dialog>
     </section>
   )
 }
