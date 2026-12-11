@@ -1,13 +1,23 @@
-/* "Similar categories" / "Other winter coats": a row that scrolls sideways, bleeding off the right edge */
+/* "Similar categories" / "Other coats": a row that scrolls sideways, bleeding off the right edge */
 .tile-row { margin-top: 59px; }
 
-.tile-row__title {
+/* Title on the left, "View all" on the right — same as "Recommended outfit" on home. */
+.tile-row__header {
   margin: 0 var(--gutter);
-  color: var(--color-text);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.tile-row__title, .tile-row__link {
+  margin: 0;
   font-size: 14px;
   font-weight: 600;
   text-transform: uppercase;
 }
+
+.tile-row__title { color: var(--color-text); }
+.tile-row__link { color: var(--color-ink); }
 
 .tile-row__row {
   list-style: none;

@@ -72,12 +72,7 @@ img { display: block; }
 
 .screen-header__start,
 .screen-header__end { display: flex; gap: 8px; }
-
-/* Wardrobe screens: three icons on the left, two on the right. Both sides take the
-   width of three so the title stays centred; long titles wrap onto a second line. */
-.screen-header--triple { grid-template-columns: 118px 1fr 118px; }
-.screen-header--triple > :last-child { justify-self: end; }
-.screen-header--triple .screen-header__title { line-height: 1.2; text-wrap: balance; }
+.screen-header--wide .screen-header__title { line-height: 1.2; text-wrap: balance; }
 
 .screen-header__title {
   margin: 0;

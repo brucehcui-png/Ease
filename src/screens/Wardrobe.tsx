@@ -5,18 +5,17 @@ import WardrobeHeader from '../components/WardrobeHeader'
 import type { Category } from '../wardrobe/categories'
 import './Wardrobe.css'
 
-export default function Wardrobe({ categories, onAddCategory, onOpenCategory, onBack }: {
+export default function Wardrobe({ categories, onAddCategory, onOpenCategory }: {
   categories: Category[]
   onAddCategory: (label: string) => Category | null
   onOpenCategory: (id: string) => void
-  onBack: () => void
 }) {
   const [filterOpen, setFilterOpen] = useState(false)
 
   return (
     <main className="wardrobe">
-      <WardrobeHeader title="My Wardrobe" backLabel="Back to today" filterOpen={filterOpen}
-        onBack={onBack} onToggleFilter={() => setFilterOpen(o => !o)} onWardrobe={() => setFilterOpen(false)} />
+      <WardrobeHeader title="My Wardrobe" filterOpen={filterOpen}
+        onToggleFilter={() => setFilterOpen(o => !o)} onWardrobe={() => setFilterOpen(false)} />
 
       {filterOpen ? (
         <CategoryFilter categories={categories} onPick={onOpenCategory} onAdd={onAddCategory}

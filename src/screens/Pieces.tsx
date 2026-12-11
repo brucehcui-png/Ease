@@ -13,14 +13,13 @@ import './Pieces.css'
  * then a "+" tag that adds the next numbered piece, then similar categories.
  * Photos are added per piece, from its Details.
  */
-export default function Pieces({ category, categories, onAddCategory, onOpenPieces, onOpenPiece, onOpenWardrobe, onBack }: {
+export default function Pieces({ category, categories, onAddCategory, onOpenPieces, onOpenPiece, onOpenWardrobe }: {
   category: Category
   categories: Category[]
   onAddCategory: (label: string) => Category | null
   onOpenPieces: (categoryId: string, opts?: { replace?: boolean }) => void
   onOpenPiece: (pieceId: string) => void
   onOpenWardrobe: () => void
-  onBack: () => void
 }) {
   const [filterOpen, setFilterOpen] = useState(false)
   const { pieces, addPiece } = usePieces(category)
@@ -37,8 +36,8 @@ export default function Pieces({ category, categories, onAddCategory, onOpenPiec
 
   return (
     <main className="pieces">
-      <WardrobeHeader title={category.label} backLabel={`Back to ${category.label.toLowerCase()}`}
-        filterOpen={filterOpen} onBack={onBack} onToggleFilter={() => setFilterOpen(o => !o)} />
+      <WardrobeHeader title={category.label}
+        filterOpen={filterOpen} onToggleFilter={() => setFilterOpen(o => !o)} />
 
       {filterOpen ? (
         <div className="pieces__inset">
@@ -74,6 +73,7 @@ export default function Pieces({ category, categories, onAddCategory, onOpenPiec
           {error && <p className="pieces__error pieces__inset" role="alert">{error}</p>}
 
           <TileRow title="Similar Categories" thumb={{ width: 59, height: 103 }} onOpen={id => onOpenPieces(id)}
+            onViewAll={onOpenWardrobe}
             items={similarTo(category, categories).map(c => ({ id: c.id, label: c.label, illustration: c.illustration }))} />
         </>
       )}

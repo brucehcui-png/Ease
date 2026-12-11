@@ -13,7 +13,7 @@ import { usePieces } from '../wardrobe/pieces'
  */
 export default function PieceDetail({
   category, pieceId, categories, showDetails, onAddCategory, onOpenPiece, onOpenPieces,
-  onOpenDetails, onCloseDetails, onOpenWardrobe, onMissing, onBack,
+  onOpenDetails, onCloseDetails, onOpenWardrobe, onMissing,
 }: {
   category: Category
   pieceId: string
@@ -28,7 +28,6 @@ export default function PieceDetail({
   onOpenWardrobe: () => void
   /** The piece doesn't exist (e.g. deleted): leave this screen. */
   onMissing: () => void
-  onBack: () => void
 }) {
   const [filterOpen, setFilterOpen] = useState(false)
   const { pieces, updatePiece, replacePhoto } = usePieces(category)
@@ -40,8 +39,8 @@ export default function PieceDetail({
 
   return (
     <main className="detail-screen">
-      <WardrobeHeader title={piece.name} backLabel={`Back to ${category.label.toLowerCase()}`}
-        filterOpen={filterOpen} onBack={onBack} onToggleFilter={() => setFilterOpen(o => !o)} />
+      <WardrobeHeader title={piece.name}
+        filterOpen={filterOpen} onToggleFilter={() => setFilterOpen(o => !o)} />
 
       {filterOpen ? (
         <CategoryFilter categories={categories} currentId={category.id} onAdd={onAddCategory}

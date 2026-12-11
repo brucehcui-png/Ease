@@ -2,27 +2,24 @@ import { useOpenSearch, useQuickNav } from '../router'
 import IconButton from './IconButton'
 
 /**
- * Header on wardrobe screens: [back][filter][weather]  TITLE  [wardrobe][search]
- * Back returns to the previous screen; weather and wardrobe jump straight there.
+ * Header on wardrobe screens: [weather][filter]  TITLE  [wardrobe][search]
+ * No back arrow: the hanger returns to My Wardrobe, the weather icon to today's weather.
  */
-export default function WardrobeHeader({ title, filterOpen, onBack, onToggleFilter, onWardrobe, backLabel }: {
+export default function WardrobeHeader({ title, filterOpen, onToggleFilter, onWardrobe }: {
   title: string
   filterOpen: boolean
-  onBack: () => void
   onToggleFilter: () => void
   /** Overrides the wardrobe button, e.g. on My Wardrobe itself where it just closes the filter. */
   onWardrobe?: () => void
-  backLabel: string
 }) {
   const openSearch = useOpenSearch()
   const nav = useQuickNav()
   return (
-    <header className="screen-header screen-header--triple">
+    <header className="screen-header screen-header--wide">
       <div className="screen-header__start">
-        <IconButton icon="back" label={backLabel} onClick={onBack} />
+        <IconButton icon="weather" label="Today’s weather" onClick={nav.home} />
         <IconButton icon="filter" label="Filter by category" toggle active={filterOpen}
           aria-expanded={filterOpen} aria-controls="category-filter" onClick={onToggleFilter} />
-        <IconButton icon="weather" label="Today’s weather" onClick={nav.home} />
       </div>
       <h1 className="screen-header__title">{title}</h1>
       <div className="screen-header__end">

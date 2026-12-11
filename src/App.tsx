@@ -43,7 +43,7 @@ function Screen({ route, navigate, back }: ReturnType<typeof useRouter>) {
     case 'wardrobe':
       return (
         <Wardrobe categories={categories} onAddCategory={addCategory}
-          onOpenCategory={openCategory} onBack={() => back({ name: 'home' })} />
+          onOpenCategory={openCategory} />
       )
     case 'category':
     case 'pieces':
@@ -59,13 +59,11 @@ function Screen({ route, navigate, back }: ReturnType<typeof useRouter>) {
 
       if (route.name === 'category') return (
         <CategoryDetail category={category} categories={categories} onAddCategory={addCategory}
-          onOpenCategory={openCategory} onOpenWardrobe={openWardrobe} onOpenDetails={() => openPieces(category.id)}
-          onBack={() => back({ name: 'wardrobe' })} />
+          onOpenCategory={openCategory} onOpenWardrobe={openWardrobe} onOpenDetails={() => openPieces(category.id)} />
       )
       if (route.name === 'pieces') return (
         <Pieces key={category.id} category={category} categories={categories} onAddCategory={addCategory}
-          onOpenPieces={openPieces} onOpenPiece={openPiece} onOpenWardrobe={openWardrobe}
-          onBack={() => back({ name: 'category', id: category.id })} />
+          onOpenPieces={openPieces} onOpenPiece={openPiece} onOpenWardrobe={openWardrobe} />
       )
       return (
         <PieceDetail key={category.id} category={category} pieceId={route.pieceId} categories={categories}
@@ -73,10 +71,7 @@ function Screen({ route, navigate, back }: ReturnType<typeof useRouter>) {
           onAddCategory={addCategory} onOpenPiece={openPiece} onOpenPieces={openPieces} onOpenWardrobe={openWardrobe}
           onOpenDetails={() => navigate({ name: 'piece', id: category.id, pieceId: route.pieceId, details: true })}
           onCloseDetails={() => back({ name: 'piece', id: category.id, pieceId: route.pieceId })}
-          onMissing={() => navigate({ name: 'pieces', id: category.id }, { replace: true })}
-          onBack={() => route.details
-            ? back({ name: 'piece', id: category.id, pieceId: route.pieceId })
-            : back({ name: 'pieces', id: category.id })} />
+          onMissing={() => navigate({ name: 'pieces', id: category.id }, { replace: true })} />
       )
     }
     default:
