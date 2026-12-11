@@ -2,7 +2,7 @@ import { defineConfig, minimal2023Preset } from '@vite-pwa/assets-generator/conf
 
 // The logo is full-bleed (mint square, blue mark), so most icons use it as-is.
 // Android's maskable icon gets mint padding so a circle crop never clips the mark.
-const mint = '#caffae'
+const mint = '#d6ffb7'
 
 export default defineConfig({
   preset: {
