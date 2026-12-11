@@ -96,7 +96,7 @@ export default function Home({ categories, onViewAll, onOpenPiece, onOpenPieces 
 
       {state.status === 'ready' && (
         <section className="advice-card" aria-live="polite">
-          <p className="advice-card__text">{adviceFor(state.weather).sentence}</p>
+          <p className="advice-card__text">{withShortLeadBreak(adviceFor(state.weather).sentence)}</p>
         </section>
       )}
 
@@ -206,4 +206,14 @@ function HourlyRow({ hours, unit }: { hours: HourlyForecast[]; unit: TempUnit })
       ))}
     </ol>
   )
+}
+
+/**
+ * "Chilly tonight. Wear a warm jacket!": when the first sentence is only two
+ * words, the next sentence starts on its own line instead of wrapping mid-way.
+ */
+function withShortLeadBreak(sentence: string) {
+  const match = /^(\S+\s+\S+[.!?])\s+(.+)$/.exec(sentence)
+  if (!match) return sentence
+  return <>{match[1]}<br />{match[2]}</>
 }

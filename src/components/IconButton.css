@@ -8,15 +8,21 @@
   place-items: center;
 }
 
-/* Active: while pressed, or while the thing it opens is showing (Figma filter frame). */
-.icon-button:active,
-.icon-button.is-active {
+/* Blue with a mint glyph only as a hover (mouse) or press (touch); an open panel doesn't hold it blue. */
+@media (hover: hover) {
+  .icon-button:hover {
+    --icon-bg: var(--color-ink);
+    --icon-fg: var(--color-tag);
+  }
+}
+.icon-button:active {
   --icon-bg: var(--color-ink);
   --icon-fg: var(--color-tag);
 }
 
 /* Close ✕: blue circle with a light (#F1F1F9) cross, per Figma. Dims while pressed. */
 .icon-button--inverted,
+.icon-button--inverted:hover,
 .icon-button--inverted:active {
   --icon-bg: var(--color-ink);
   --icon-fg: var(--color-bg);

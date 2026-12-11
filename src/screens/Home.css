@@ -86,7 +86,7 @@
 
 .unit-switch .unit-switch__on {
   background: var(--color-ink);
-  color: var(--color-tag);
+  color: var(--color-bg);
 }
 
 /* Next 12 hours: temperature, icon, time — mono 10 / 600. */
