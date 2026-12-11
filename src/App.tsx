@@ -1,4 +1,5 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import LaunchSplash from './components/LaunchSplash'
 import { OpenSearchContext, QuickNavContext, useRouter } from './router'
 import CategoryDetail from './screens/CategoryDetail'
 import Home from './screens/Home'
@@ -15,10 +16,13 @@ export default function App() {
     home: () => navigate({ name: 'home' }),
     wardrobe: () => navigate({ name: 'wardrobe' }),
   }), [navigate])
+  // The logo animation plays over the app each time it opens; the app loads underneath.
+  const [splash, setSplash] = useState(true)
   return (
     <OpenSearchContext.Provider value={openSearch}>
       <QuickNavContext.Provider value={quickNav}>
         <Screen route={route} navigate={navigate} back={back} />
+        {splash && <LaunchSplash onDone={() => setSplash(false)} />}
       </QuickNavContext.Provider>
     </OpenSearchContext.Provider>
   )
