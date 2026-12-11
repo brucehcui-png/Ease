@@ -73,6 +73,26 @@ export function fit(ill: Illustration, maxWidth: number, maxHeight: number) {
 }
 
 const CUSTOM_KEY = 'ease.customCategories'
+/** New names the user gave built-in categories, by id. */
+const NAMES_KEY = 'ease.categoryNames'
+/** Built-in categories the user deleted. */
+const REMOVED_KEY = 'ease.removedCategories'
+
+function readJson<T>(key: string, fallback: T): T {
+  try { return (JSON.parse(localStorage.getItem(key) ?? 'null') as T) ?? fallback } catch { return fallback }
+}
+function writeJson(key: string, value: unknown) {
+  try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* storage blocked */ }
+}
+
+/** The built-in categories as this user has them: renamed ones relabelled, deleted ones left out. */
+function readBuiltIns(): Category[] {
+  const names = readJson<Record<string, string>>(NAMES_KEY, {})
+  const removed = readJson<string[]>(REMOVED_KEY, [])
+  return BUILT_IN_CATEGORIES
+    .filter(c => !removed.includes(c.id))
+    .map(c => (names[c.id] ? { ...c, label: names[c.id] } : c))
+}
 
 function readCustom(): Category[] {
   try {
@@ -90,25 +110,66 @@ const slug = (label: string) =>
 /** Built-in plus user-added categories. Custom ones are saved on this device. */
 export function useCategories() {
   const [custom, setCustom] = useState<Category[]>(readCustom)
-  const categories = [...BUILT_IN_CATEGORIES, ...custom]
+  const [builtIns, setBuiltIns] = useState<Category[]>(readBuiltIns)
+  const categories = [...builtIns, ...custom]
+
+  const saveCustom = (next: Category[]) => {
+    setCustom(next)
+    writeJson(CUSTOM_KEY, next.map(({ id, label }) => ({ id, label })))
+  }
 
   const addCategory = useCallback((label: string): Category | null => {
     const name = label.trim()
     if (!name) return null
-    const all = [...BUILT_IN_CATEGORIES, ...custom]
+    const all = [...builtIns, ...custom]
     const existing = all.find(c => c.label.toLowerCase() === name.toLowerCase())
     if (existing) return existing
 
+    // Adding back a built-in the user deleted ("Coats") brings that one back, drawing and all.
+    const removed = readJson<string[]>(REMOVED_KEY, [])
+    const deleted = BUILT_IN_CATEGORIES.find(c =>
+      removed.includes(c.id) && (c.label.toLowerCase() === name.toLowerCase() || c.id === slug(name)))
+    if (deleted) {
+      writeJson(REMOVED_KEY, removed.filter(id => id !== deleted.id))
+      const names = readJson<Record<string, string>>(NAMES_KEY, {})
+      delete names[deleted.id]
+      writeJson(NAMES_KEY, names)
+      setBuiltIns(readBuiltIns())
+      return deleted
+    }
+
     let id = slug(name)
-    while (all.some(c => c.id === id)) id += '-2'
+    while (all.some(c => c.id === id) || BUILT_IN_CATEGORIES.some(c => c.id === id)) id += '-2'
     const added: Category = { id, label: name, pieceName: name, illustration: HANGER, custom: true }
-    const next = [...custom, added]
-    setCustom(next)
-    try {
-      localStorage.setItem(CUSTOM_KEY, JSON.stringify(next.map(({ id, label }) => ({ id, label }))))
-    } catch { /* storage blocked */ }
+    saveCustom([...custom, added])
     return added
+  }, [builtIns, custom])
+
+  /** Give a category a new name. False if the name is empty or another category has it. */
+  const renameCategory = useCallback((id: string, label: string): boolean => {
+    const name = label.trim()
+    if (!name) return false
+    if ([...builtIns, ...custom].some(c => c.id !== id && c.label.toLowerCase() === name.toLowerCase())) return false
+    if (custom.some(c => c.id === id)) {
+      saveCustom(custom.map(c => (c.id === id ? { ...c, label: name, pieceName: name } : c)))
+    } else {
+      // Built-ins keep their piece name ("T-shirt No.1") and drawing; only the label changes.
+      writeJson(NAMES_KEY, { ...readJson<Record<string, string>>(NAMES_KEY, {}), [id]: name })
+      setBuiltIns(readBuiltIns())
+    }
+    return true
+  }, [builtIns, custom])
+
+  /** Take a category out of the wardrobe. Its pieces are deleted separately (see deleteCategoryPieces). */
+  const deleteCategory = useCallback((id: string) => {
+    if (custom.some(c => c.id === id)) {
+      saveCustom(custom.filter(c => c.id !== id))
+    } else {
+      const removed = readJson<string[]>(REMOVED_KEY, [])
+      if (!removed.includes(id)) writeJson(REMOVED_KEY, [...removed, id])
+      setBuiltIns(readBuiltIns())
+    }
   }, [custom])
 
-  return { categories, addCategory }
+  return { categories, addCategory, renameCategory, deleteCategory }
 }

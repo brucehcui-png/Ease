@@ -61,3 +61,6 @@
   justify-content: flex-end;
   gap: 10px;
 }
+
+/* A button pushed to the left of the row (Delete, apart from Cancel / Save). */
+.dialog__start { margin-right: auto; }

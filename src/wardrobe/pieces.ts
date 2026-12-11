@@ -138,6 +138,13 @@ async function preparePhoto(file: File): Promise<Blob> {
   }
 }
 
+/** Delete every piece in a category for good (photos and details too), donated ones included. */
+export async function deleteCategoryPieces(categoryId: string): Promise<void> {
+  await ensureStarterPieces()
+  const list = await getAllByIndex<Piece>(STORES.pieces, 'categoryId', categoryId)
+  await Promise.all(list.map(p => remove(STORES.pieces, p.id)))
+}
+
 /**
  * Every piece in the wardrobe, for search. Each gets its photo, else its
  * own drawing (see artFor) — the same as on its own page.

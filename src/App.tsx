@@ -25,7 +25,7 @@ export default function App() {
 }
 
 function Screen({ route, navigate, back }: ReturnType<typeof useRouter>) {
-  const { categories, addCategory } = useCategories()
+  const { categories, addCategory, renameCategory, deleteCategory } = useCategories()
 
   const openCategory = (id: string, opts?: { replace?: boolean }) =>
     navigate({ name: 'category', id }, opts)
@@ -59,6 +59,7 @@ function Screen({ route, navigate, back }: ReturnType<typeof useRouter>) {
 
       if (route.name === 'category') return (
         <CategoryDetail category={category} categories={categories} onAddCategory={addCategory}
+          onRenameCategory={renameCategory} onDeleteCategory={deleteCategory}
           onOpenCategory={openCategory} onOpenWardrobe={openWardrobe} onOpenDetails={() => openPieces(category.id)} />
       )
       if (route.name === 'pieces') return (
