@@ -159,14 +159,14 @@ export default function CameraSheet({ title, hint, guide, corners, onCapture, on
           </button>
         ) : (
           <>
-            <button className="camera__library" onClick={() => picker.current?.click()}>Library</button>
+            <button className="camera__library" onClick={() => picker.current?.click()}>Upload</button>
             <button className="camera__shutter" aria-label="Take photo" disabled={status !== 'live'} onClick={takePhoto} />
             <span className="camera__library" aria-hidden="true" />
           </>
         )}
       </div>
 
-      {/* Fallback / "Library": the phone's own picker, which can also take a photo. */}
+      {/* Fallback / "Upload": the phone's own picker, which can also take a photo. */}
       <input ref={picker} type="file" accept="image/*" hidden onChange={onPicked} />
     </div>,
     document.body,

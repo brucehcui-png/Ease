@@ -23,8 +23,24 @@
   width: 244px;
   height: 244px;
   margin: 0 auto;
+  padding: 0;
   display: grid;
   place-items: center;
+  border: 1px dashed transparent;
+  border-radius: 12px;
+  background: none;
+}
+.details-card__art:disabled { cursor: default; opacity: 1; }
+/* In Edit, a dashed frame shows the picture can be replaced. */
+.details-card__art:not(:disabled) { border-color: rgba(32, 35, 165, 0.35); cursor: pointer; }
+.details-card__art:not(:disabled):active { background: var(--color-tag); }
+@media (hover: hover) { .details-card__art:not(:disabled):hover { background: var(--color-tag); } }
+
+/* View / Edit switch, top right across from the ✕. */
+.details-card__switch {
+  position: absolute;
+  top: 9px;
+  right: 9px;
 }
 
 .details-card__photo {
@@ -80,15 +96,6 @@
 .is-editing .details-card__input { border-bottom-color: rgba(32, 35, 165, 0.35); }
 .is-editing .details-card__input:focus { border-bottom-color: var(--color-ink); }
 
-
-/* View / Edit switch and camera, side by side at the bottom of the card. */
-.details-card__tools {
-  margin: auto auto 0;
-  padding-top: 24px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
 
 /* Same look as the weather card's °F / °C switch, at the size of the round icons. */
 .edit-switch {

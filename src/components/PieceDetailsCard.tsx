@@ -52,13 +52,22 @@ export default function PieceDetailsCard({ piece, guide, transitionName, onClose
     <section className="details-card" style={{ viewTransitionName: transitionName }} aria-label={`${piece.name} details`}>
       <IconButton className="details-card__close" icon="close" label="Close details" inverted onClick={onClose} />
 
-      <div className="details-card__art">
+      <button type="button" className="edit-switch details-card__switch" role="switch" aria-checked={editing}
+        aria-label="Edit details" onClick={() => setEditing(e => !e)}>
+        <span className={editing ? '' : 'edit-switch__on'}>View</span>
+        <span className={editing ? 'edit-switch__on' : ''}>Edit</span>
+      </button>
+
+      {/* In Edit, tapping the picture offers to replace it with a photo (camera or upload). */}
+      <button type="button" className="details-card__art" disabled={!editing}
+        aria-label={editing ? (piece.photoUrl ? 'Replace this photo' : 'Replace this drawing with a photo') : undefined}
+        onClick={() => confirmReplace.current?.showModal()}>
         {piece.photoUrl
           ? <img className="details-card__photo" src={piece.photoUrl} alt="" />
           : piece.illustration && size
             ? <img src={piece.illustration.src} width={size.width} height={size.height} alt="" />
             : null}
-      </div>
+      </button>
 
       <dl className={`details-card__fields${editing ? ' is-editing' : ''}`}>
         {editing && (
@@ -75,26 +84,16 @@ export default function PieceDetailsCard({ piece, guide, transitionName, onClose
           onSave={notes => onSave({ notes })} />
       </dl>
 
-      <div className="details-card__tools">
-      <button type="button" className="edit-switch" role="switch" aria-checked={editing}
-        aria-label="Edit details" onClick={() => setEditing(e => !e)}>
-        <span className={editing ? '' : 'edit-switch__on'}>View</span>
-        <span className={editing ? 'edit-switch__on' : ''}>Edit</span>
-      </button>
-      <IconButton icon="camera" label="Take a photo of this piece"
-        active={cameraOpen}
-        // Once there's a photo, ask before starting over so it isn't replaced by accident.
-        onClick={() => (piece.photoUrl ? confirmReplace.current?.showModal() : setCameraOpen(true))} />
-      </div>
-
       <dialog ref={confirmReplace} className="dialog" autoFocus
         onClick={e => e.target === confirmReplace.current && confirmReplace.current?.close()}>
-        <p className="dialog__label">Take a new photo to replace the current one?</p>
+        <p className="dialog__label">
+          {piece.photoUrl ? 'Take a new photo to replace the current one?' : 'Take a photo of your own piece to replace this illustration?'}
+        </p>
         <div className="dialog__actions">
           <button type="button" className="pill-button pill-button--ghost"
             onClick={() => confirmReplace.current?.close()}>Cancel</button>
           <button type="button" className="pill-button"
-            onClick={() => { confirmReplace.current?.close(); setCameraOpen(true) }}>Replace</button>
+            onClick={() => { confirmReplace.current?.close(); setCameraOpen(true) }}>Take photo</button>
         </div>
       </dialog>
 
