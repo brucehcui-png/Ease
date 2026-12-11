@@ -9,30 +9,42 @@
     calc(env(safe-area-inset-bottom, 0px) + 32px);
 }
 
-/* Weather card, styled like a clothing tag */
+/* Weather card, styled like a clothing tag — Figma "Dashboard" 118:761 (card 118:767). */
 .weather-tag {
+  position: relative;
   margin-top: 18px;
-  min-height: 452px;
-  padding: 18px 25px;
+  min-height: 288px;
+  padding: 20px 25px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: var(--color-tag);
+  background: var(--color-surface);
   border: 2px solid var(--color-ink);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   text-align: center;
 }
 
+/* Icon on the left, temperature and place on the right. */
 .weather-tag__reading {
-  margin-top: 58px;
+  width: 100%;
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 31px;
+}
+
+.weather-tag__reading > .weather-icon { flex: none; }
+
+.weather-tag__headline {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
+  text-align: left;
 }
 
 .weather-tag__temp {
-  margin: 16px 0 0;
+  margin: 0;
   color: var(--color-ink);
   font-size: 36px;
   font-weight: 600;
@@ -40,34 +52,36 @@
   text-transform: uppercase;
 }
 
-.weather-tag__temp-row {
-  margin-top: 16px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
+.weather-tag__place {
+  margin: 2px 0 0;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.weather-tag__temp-row .weather-tag__temp { margin: 0; }
-
-/* °F / °C switch: the chosen unit is the filled half. */
+/* °F / °C switch in the card's top-right corner: the chosen unit is filled. */
 .unit-switch {
+  position: absolute;
+  top: 20px;
+  right: 22px;
   display: inline-flex;
   padding: 2px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-ink);
   border-radius: 999px;
   background: transparent;
   cursor: pointer;
 }
 
 .unit-switch span {
-  min-width: 36px;
-  padding: 7px 8px;
+  min-width: 24px;
+  padding: 4px 5px;
   border-radius: 999px;
   color: var(--color-ink);
-  font-size: 14px;
+  font-size: 10px;
   font-weight: 600;
   line-height: 1;
-  transition: background-color 0.15s, color 0.15s;
 }
 
 .unit-switch .unit-switch__on {
@@ -75,15 +89,49 @@
   color: var(--color-tag);
 }
 
-.weather-tag__place {
-  margin: 7px 0 0;
-  color: var(--color-text);
-  font-size: 14px;
-  text-transform: uppercase;
+/* Next 12 hours: temperature, icon, time — mono 10 / 600. */
+.hourly {
+  list-style: none;
+  width: 100%;
+  margin: 33px 0 0;
+  padding: 0 0 0 4px;
+  display: flex;
+  justify-content: space-between;
 }
 
+/* Figma: five 33px columns spread edge to edge. */
+.hourly__slot {
+  width: 33px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.hourly__temp, .hourly__time {
+  color: var(--color-text);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Today's advice, on its own card under the weather (Figma 118:992: 159 tall, serif 24 / 1.2, 246 wide). */
+.advice-card {
+  margin-top: 20px;
+  min-height: 159px;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  background: var(--color-surface);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.advice-card__text,
 .weather-tag__advice {
-  margin: 92px 0 0;
+  margin: 0;
   max-width: 246px;
   color: var(--color-ink);
   font-family: var(--font-serif);
@@ -92,46 +140,6 @@
   line-height: 1.2;
   text-wrap: balance;
 }
-
-/* Next few hours: a row of five slots between the place and the advice. */
-.hourly {
-  list-style: none;
-  width: 100%;
-  margin: 26px 0 0;
-  padding: 12px 0 0;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  border-top: 1px solid rgba(32, 35, 165, 0.25);
-}
-
-.hourly__slot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.hourly__time {
-  color: var(--color-text);
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.hourly__temp {
-  color: var(--color-ink);
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.hourly__rain {
-  min-height: 14px;
-  color: var(--color-ink);
-  font-size: 10px;
-  white-space: nowrap;
-}
-
-/* With the hourly row in place, the advice sits closer to keep the card's height. */
-.hourly + .weather-tag__advice { margin-top: 30px; }
 
 .weather-tag__status {
   flex: 1;
@@ -142,19 +150,20 @@
   gap: 20px;
 }
 
-.weather-tag__status .weather-tag__advice { margin: 0; }
+.weather-tag__status .weather-tag__advice { margin: 0; padding: 0; }
 
 .weather-tag__hint {
   margin: 0;
   max-width: 250px;
   color: var(--color-ink);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
   text-wrap: balance;
 }
 
 /* Recommended outfit */
-.outfit { margin-top: 38px; }
+.outfit { margin-top: 23px; }
 
 .outfit__header {
   display: flex;
@@ -170,7 +179,7 @@
 }
 
 .outfit__title { color: var(--color-text); }
-.outfit__link { color: #29281e; }
+.outfit__link { color: var(--color-ink); }
 
 .outfit__row {
   list-style: none;

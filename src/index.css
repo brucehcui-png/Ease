@@ -9,8 +9,8 @@
   --color-bg: #f1f1f9;
   --color-ink: #2023a5;          /* primary blue: headings, borders, temperature */
   --color-text: #291f1e;         /* body labels */
-  --color-tag: #d6ffb7;          /* weather card + icon bubbles */
-  --color-surface: #ffffff;
+  --color-tag: #d6ffb7;          /* mint: icon bubbles, and any card you hover or press */
+  --color-surface: #f1f1f9;      /* the only white: every card's resting background */
   --shadow-card: 0 4px 4px rgba(0, 0, 0, 0.25);
   --shadow-tile: drop-shadow(0 4px 2px rgba(0, 0, 0, 0.25));
 
@@ -87,4 +87,38 @@ img { display: block; }
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* Every card rests on the app's white and turns mint while you hover it (mouse)
+   or press it (touch). */
+.weather-tag,
+.advice-card,
+.outfit__tile,
+.category-tag,
+.big-tag,
+.details-card,
+.tile-row__tile {
+  transition: background-color 0.15s ease;
+}
+
+@media (hover: hover) {
+  .weather-tag:hover,
+  .advice-card:hover,
+  .outfit__tile:hover,
+  .category-tag:hover,
+  .big-tag:hover,
+  .details-card:hover,
+  .tile-row__tile:hover {
+    background-color: var(--color-tag);
+  }
+}
+
+.weather-tag:active,
+.advice-card:active,
+.outfit__tile:active,
+.category-tag:active,
+.big-tag:active,
+.details-card:active,
+.tile-row__tile:active {
+  background-color: var(--color-tag);
 }

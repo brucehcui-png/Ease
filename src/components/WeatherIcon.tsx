@@ -21,7 +21,7 @@ const CLOUD = 'M116.277 56.666C116.277 67.0242 106.849 75.4245 95.2165 75.4245H2
 const MOON = 'M60.32 12.53A26 26 0 1 0 84.3 44.5A20 20 0 0 1 60.32 12.53Z'
 
 function Cloud({ x = 0, y = 0, scale = 1 }: { x?: number; y?: number; scale?: number }) {
-  return <path d={CLOUD} fill="white" transform={`translate(${x} ${y}) scale(${scale})`} />
+  return <path d={CLOUD} fill="var(--color-bg)" transform={`translate(${x} ${y}) scale(${scale})`} />
 }
 
 /** The cloud at 71%, centred at the top, leaving room underneath for rain, snow… */
@@ -36,7 +36,7 @@ function Sun({ cx = 59, cy = 38.5, r = 15, rays = true }: { cx?: number; cy?: nu
         const r2 = r + 16
         return <line key={i} x1={cx + r1 * Math.cos(a)} y1={cy + r1 * Math.sin(a)} x2={cx + r2 * Math.cos(a)} y2={cy + r2 * Math.sin(a)} />
       })}
-      <circle cx={cx} cy={cy} r={r} fill="white" />
+      <circle cx={cx} cy={cy} r={r} fill="var(--color-bg)" />
     </g>
   )
 }
@@ -55,13 +55,13 @@ function Snowflake({ x, y, s = 5 }: { x: number; y: number; s?: number }) {
 function Drawing({ kind, night }: { kind: WeatherKind; night: boolean }) {
   switch (kind) {
     case 'clear':
-      return night ? <path d={MOON} fill="white" /> : <Sun />
+      return night ? <path d={MOON} fill="var(--color-bg)" /> : <Sun />
     case 'partly':
       // Sun (or moon) peeking out from behind the top-right of the cloud.
       return (
         <>
           {night
-            ? <path d={MOON} fill="white" transform="translate(48 -4) scale(0.7)" />
+            ? <path d={MOON} fill="var(--color-bg)" transform="translate(48 -4) scale(0.7)" />
             : <Sun cx={88} cy={24} r={12} />}
           <Cloud x={0} y={16} scale={0.8} />
         </>
@@ -84,7 +84,7 @@ function Drawing({ kind, night }: { kind: WeatherKind; night: boolean }) {
       return (
         <>
           <SmallCloud />
-          <path d="M63 47L50 64H59L54 76L70 58H61L66 47Z" fill="white" />
+          <path d="M63 47L50 64H59L54 76L70 58H61L66 47Z" fill="var(--color-bg)" />
         </>
       )
     case 'snow':

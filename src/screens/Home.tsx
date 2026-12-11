@@ -56,16 +56,15 @@ export default function Home({ categories, onViewAll, onOpenPiece, onOpenPieces 
           const w = state.weather
           return (
             <>
+              <UnitSwitch unit={unit} onChange={setUnit} />
               <div className="weather-tag__reading">
                 <WeatherIcon kind={w.kind} night={w.isNight} width={118} label={w.description} />
-                <div className="weather-tag__temp-row">
+                <div className="weather-tag__headline">
                   <p className="weather-tag__temp">{inUnit(w.temperatureF, unit)}°{unit}</p>
-                  <UnitSwitch unit={unit} onChange={setUnit} />
+                  <p className="weather-tag__place">{w.locationLabel}</p>
                 </div>
-                <p className="weather-tag__place">{w.locationLabel}</p>
               </div>
               {w.hourly?.length > 0 && <HourlyRow hours={w.hourly} unit={unit} />}
-              <p className="weather-tag__advice">{adviceFor(w).sentence}</p>
             </>
           )
         })() : (
@@ -91,6 +90,12 @@ export default function Home({ categories, onViewAll, onOpenPiece, onOpenPieces 
           </div>
         )}
       </section>
+
+      {state.status === 'ready' && (
+        <section className="advice-card" aria-live="polite">
+          <p className="advice-card__text">{adviceFor(state.weather).sentence}</p>
+        </section>
+      )}
 
       <section className="outfit" aria-labelledby="outfit-title">
         <div className="outfit__header">
@@ -184,23 +189,19 @@ function UnitSwitch({ unit, onChange }: { unit: TempUnit; onChange: (u: TempUnit
 }
 
 /** "3 PM", "12 AM" — the hour at the weather's location. */
-const hourLabel = (h: number) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`
+const hourLabel = (h: number) => `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`
 
 /** The next few forecast points, every 3 hours. Rain/snow chance shows from 30%. */
 function HourlyRow({ hours, unit }: { hours: HourlyForecast[]; unit: TempUnit }) {
   return (
-    <ol className="hourly" aria-label="Next few hours">
-      {hours.map(h => {
-        const rain = Math.round(h.precipitationChance * 10) * 10
-        return (
-          <li key={h.hour} className="hourly__slot">
-            <span className="hourly__time">{hourLabel(h.hour)}</span>
-            <WeatherIcon kind={h.kind} night={h.isNight} width={30} />
-            <span className="hourly__temp">{inUnit(h.temperatureF, unit)}°</span>
-            <span className="hourly__rain">{rain >= 30 ? `${rain}% rain` : ''}</span>
-          </li>
-        )
-      })}
+    <ol className="hourly" aria-label="Next 12 hours">
+      {hours.map(h => (
+        <li key={h.hour} className="hourly__slot">
+          <span className="hourly__temp">{inUnit(h.temperatureF, unit)}°{unit}</span>
+          <WeatherIcon kind={h.kind} night={h.isNight} width={36} label={h.kind} />
+          <span className="hourly__time">{hourLabel(h.hour)}</span>
+        </li>
+      ))}
     </ol>
   )
 }
