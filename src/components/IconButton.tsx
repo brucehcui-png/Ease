@@ -32,6 +32,21 @@ const ICONS = {
   flip: <path d="M10 15a7 7 0 0 1 12.4-3.6L24 13M24 19a7 7 0 0 1-12.4 3.6L10 21M24 8v5h-5M10 26v-5h5" strokeLinecap="round" strokeLinejoin="round" />,
   // Not in Figma: drawn to match the set (2px stroke, round caps).
   back: <path d="M19.5 10L12.5 17L19.5 24" strokeLinecap="round" strokeLinejoin="round" />,
+  // Not in Figma: sun behind a cloud, for jumping back to today's weather. The cloud is
+  // filled with the bubble colour so it hides the sun behind it.
+  weather: (
+    <>
+      <circle cx="13.5" cy="13" r="3.5" />
+      <path d="M13.5 6.5V7.5M7 13H8M8.9 8.4L9.6 9.1M18.1 8.4L17.4 9.1" strokeLinecap="round" />
+      <path d="M14 25H24A3.5 3.5 0 0 0 24.4 18A5 5 0 0 0 15 17.3A3.9 3.9 0 0 0 14 25Z"
+        fill="var(--icon-bg)" strokeLinejoin="round" />
+    </>
+  ),
+  // Not in Figma: a coat hanger, for jumping to the whole wardrobe.
+  wardrobe: (
+    <path d="M15 11C15 9.9 15.9 9 17 9C18.1 9 19 9.9 19 11C19 12.1 18.1 13 17 13V14.5M17 14.5L8.6 20.6C7.9 21.1 8.2 22.2 9.1 22.2H24.9C25.8 22.2 26.1 21.1 25.4 20.6L17 14.5Z"
+      strokeLinecap="round" strokeLinejoin="round" />
+  ),
 } satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof ICONS

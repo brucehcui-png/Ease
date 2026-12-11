@@ -1,5 +1,5 @@
-import { useCallback } from 'react'
-import { OpenSearchContext, useRouter } from './router'
+import { useCallback, useMemo } from 'react'
+import { OpenSearchContext, QuickNavContext, useRouter } from './router'
 import CategoryDetail from './screens/CategoryDetail'
 import Home from './screens/Home'
 import PieceDetail from './screens/PieceDetail'
@@ -11,9 +11,15 @@ import { useCategories, currentCategoryId } from './wardrobe/categories'
 export default function App() {
   const { route, navigate, back } = useRouter()
   const openSearch = useCallback(() => navigate({ name: 'search' }), [navigate])
+  const quickNav = useMemo(() => ({
+    home: () => navigate({ name: 'home' }),
+    wardrobe: () => navigate({ name: 'wardrobe' }),
+  }), [navigate])
   return (
     <OpenSearchContext.Provider value={openSearch}>
-      <Screen route={route} navigate={navigate} back={back} />
+      <QuickNavContext.Provider value={quickNav}>
+        <Screen route={route} navigate={navigate} back={back} />
+      </QuickNavContext.Provider>
     </OpenSearchContext.Provider>
   )
 }

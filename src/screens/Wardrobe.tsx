@@ -16,7 +16,7 @@ export default function Wardrobe({ categories, onAddCategory, onOpenCategory, on
   return (
     <main className="wardrobe">
       <WardrobeHeader title="My Wardrobe" backLabel="Back to today" filterOpen={filterOpen}
-        onBack={onBack} onToggleFilter={() => setFilterOpen(o => !o)} />
+        onBack={onBack} onToggleFilter={() => setFilterOpen(o => !o)} onWardrobe={() => setFilterOpen(false)} />
 
       {filterOpen ? (
         <CategoryFilter categories={categories} onPick={onOpenCategory} onAdd={onAddCategory}

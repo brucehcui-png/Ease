@@ -80,3 +80,7 @@ export function useRouter() {
  */
 export const OpenSearchContext = createContext<() => void>(() => {})
 export const useOpenSearch = () => useContext(OpenSearchContext)
+
+/** Jump straight to today's weather (home) or the whole wardrobe from any wardrobe header. */
+export const QuickNavContext = createContext<{ home: () => void; wardrobe: () => void }>({ home: () => {}, wardrobe: () => {} })
+export const useQuickNav = () => useContext(QuickNavContext)
