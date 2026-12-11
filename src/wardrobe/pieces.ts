@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { STORES, getAll, getAllByIndex, put, requestPersistence } from '../storage/db'
-import type { Category, Illustration } from './categories'
+import { STORES, getAll, getAllByIndex, put, remove, requestPersistence } from '../storage/db'
+import { BUILT_IN_CATEGORIES, type Category, type Illustration } from './categories'
+import { ART, STARTER_ART, type ArtKey } from './art'
 
 /** One item of clothing the user owns. */
 export interface Piece {
@@ -12,7 +13,7 @@ export interface Piece {
   number: number
   /** The user's photo. Starter pieces have a drawing (`art`) instead. */
   photo?: Blob
-  /** Set on the starter pieces that come with the app (they show their category's drawing). */
+  /** Key into ART for the starter pieces that come with the app; others show their category's drawing. */
   art?: string
   /** Free text from the Details screen. */
   material?: string
@@ -28,22 +29,24 @@ export interface PieceView extends Piece {
   illustration?: Illustration
 }
 
-/** The drawing a piece shows until it has a photo: its category's illustration. */
-function artFor(category: Category | undefined): Illustration | undefined {
+/** The drawing a piece shows until it has a photo. */
+function artFor(piece: Piece, category: Category | undefined): Illustration | undefined {
+  if (piece.art && piece.art in ART) return ART[piece.art as ArtKey]
   return category?.illustration ?? undefined
 }
 
-/** Pieces the wardrobe starts with, so it isn't empty on first open. */
-const STARTER_PIECES: Piece[] = [1, 2, 3].map(n => ({
-  id: `starter-winter-coat-${n}`,
-  categoryId: 'coats',
-  name: `Coat No.${n}`,
-  number: n,
-  art: `winter-coat-${n}`,
-  createdAt: n, // oldest, so they stay first
-}))
+/** Pieces the wardrobe starts with: one per drawing in STARTER_ART ("T-shirt No.1"…). */
+const STARTER_PIECES: Piece[] = BUILT_IN_CATEGORIES.flatMap(category =>
+  (STARTER_ART[category.id] ?? []).map((art, i) => ({
+    id: `starter-${category.id}-${i + 1}`,
+    categoryId: category.id,
+    name: `${category.pieceName} No.${i + 1}`,
+    number: i + 1,
+    art,
+    createdAt: i + 1, // oldest, so they stay first
+  })))
 
-const SEEDED_KEY = 'ease.seeded.v1'
+const SEEDED_KEY = 'ease.seeded.v2'
 let seeding: Promise<void> | null = null
 
 /** Add the starter pieces once. If the user removes them later, they stay removed. */
@@ -51,11 +54,52 @@ function ensureStarterPieces(): Promise<void> {
   seeding ??= (async () => {
     await moveWinterCoatsToCoats()
     try { if (localStorage.getItem(SEEDED_KEY)) return } catch { return }
-    // Fixed ids, so running this twice can't create duplicates.
-    for (const piece of STARTER_PIECES) await put(STORES.pieces, piece)
+    const saved = await getAll<Piece>(STORES.pieces)
+    await replaceOldStarterCoats(saved)
+    const ids = new Set((await getAll<Piece>(STORES.pieces)).map(p => p.id))
+    for (const category of BUILT_IN_CATEGORIES) {
+      const starters = STARTER_PIECES.filter(p => p.categoryId === category.id)
+      await numberAfterStarters(category, starters.length)
+      // Fixed ids, so running this twice can't create duplicates.
+      for (const piece of starters) if (!ids.has(piece.id)) await put(STORES.pieces, piece)
+    }
     try { localStorage.setItem(SEEDED_KEY, '1') } catch { /* storage blocked */ }
   })()
   return seeding
+}
+
+/**
+ * The app used to start with three coats sharing one drawing; now it starts with two.
+ * Coats No.1 and No.2 become the new starter coats, keeping any photo or details;
+ * No.3 is removed unless the user gave it a photo or details.
+ */
+async function replaceOldStarterCoats(saved: Piece[]) {
+  for (const n of [1, 2, 3]) {
+    const old = saved.find(p => p.id === `starter-winter-coat-${n}`)
+    if (!old) continue
+    const starter = STARTER_PIECES.find(p => p.id === `starter-coats-${n}`)
+    const touched = Boolean(old.photo || old.material || old.care)
+    if (starter) {
+      await put(STORES.pieces, { ...starter, name: old.name, photo: old.photo, material: old.material, care: old.care })
+    } else if (touched) {
+      await put(STORES.pieces, { ...old, art: undefined })
+      continue
+    }
+    await remove(STORES.pieces, old.id)
+  }
+}
+
+/** Pieces the user added before the starters existed move after them, so numbers don't repeat. */
+async function numberAfterStarters(category: Category, count: number) {
+  if (!count) return
+  const own = (await getAllByIndex<Piece>(STORES.pieces, 'categoryId', category.id))
+    .filter(p => !p.id.startsWith('starter-'))
+    .sort((a, b) => a.number - b.number)
+  for (const [i, piece] of own.entries()) {
+    const number = count + i + 1
+    const defaultName = piece.name === `${category.pieceName} No.${piece.number}`
+    await put(STORES.pieces, { ...piece, number, name: defaultName ? `${category.pieceName} No.${number}` : piece.name })
+  }
 }
 
 /**
@@ -91,7 +135,7 @@ async function preparePhoto(file: File): Promise<Blob> {
 
 /**
  * Every piece in the wardrobe, for search. Each gets its photo, else its
- * category's drawing — the same as on its own page.
+ * starter drawing, else its category's drawing — the same as on its own page.
  */
 export function useAllPieces(categories: Category[]) {
   const [stored, setStored] = useState<{ piece: Piece; photoUrl?: string }[] | null>(null)
@@ -117,7 +161,7 @@ export function useAllPieces(categories: Category[]) {
   return useMemo<PieceView[] | null>(() => stored && stored.map(({ piece, photoUrl }) => ({
     ...piece,
     photoUrl,
-    illustration: artFor(categories.find(c => c.id === piece.categoryId)),
+    illustration: artFor(piece, categories.find(c => c.id === piece.categoryId)),
   })), [stored, categories])
 }
 
@@ -137,7 +181,7 @@ export function usePieces(category: Category) {
         setPieces(list.sort((a, b) => a.createdAt - b.createdAt).map(p => ({
           ...p,
           photoUrl: p.photo ? photoUrl(p.photo) : undefined,
-          illustration: artFor(category),
+          illustration: artFor(p, category),
         })))
       })
       .catch(() => { if (!cancelled) setPieces([]) })
@@ -164,7 +208,7 @@ export function usePieces(category: Category) {
     }
     await put(STORES.pieces, piece)
     requestPersistence()
-    setPieces([...current, { ...piece, illustration: artFor(category) }])
+    setPieces([...current, { ...piece, illustration: artFor(piece, category) }])
     return piece
   }, [category, pieces])
 
