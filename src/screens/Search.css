@@ -17,14 +17,14 @@
 
 .search__field { flex: 1; }
 
-/* Mint pill like the category filter. 16px text so iPhone doesn't zoom in. */
+/* White (#F1F1F9) pill with the ink outline the cards use, so it shows on the page. 16px text so iPhone doesn't zoom in. */
 .search__input {
   width: 100%;
   height: 34px;
   padding: 0 16px;
-  border: 0;
+  border: 2px solid var(--color-ink);
   border-radius: 17px;
-  background: var(--color-tag);
+  background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-mono);
   font-size: 16px;
@@ -38,7 +38,7 @@
 
 .search__hint {
   margin: 48px 8px 0;
-  text-align: center;
+  text-align: left;
   color: var(--color-ink);
   font-family: var(--font-serif);
   font-weight: 400;
