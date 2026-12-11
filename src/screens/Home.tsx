@@ -7,7 +7,8 @@ import hoodie from '../assets/illustrations/hoodie.svg'
 import jeans from '../assets/illustrations/jeans.svg'
 import { adviceFor } from '../weather/advice'
 import WeatherIcon from '../components/WeatherIcon'
-import { toCelsius, type HourlyForecast } from '../weather/types'
+import type { HourlyForecast } from '../weather/types'
+import { inUnit, useUnit, type TempUnit } from '../weather/useUnit'
 import { useWeather } from '../weather/useWeather'
 import { useOpenSearch } from '../router'
 import { fit, type Category } from '../wardrobe/categories'
@@ -32,6 +33,7 @@ interface HomeProps {
 
 export default function Home({ categories, onViewAll, onOpenPiece, onOpenPieces }: HomeProps) {
   const { state, zip, setZip, retry, locate } = useWeather()
+  const { unit, setUnit } = useUnit()
   const pieces = useAllPieces(categories)
   const outfit = useOutfit(state.status === 'ready' ? state.weather : null, pieces, categories)
   const openSearch = useOpenSearch()
@@ -56,12 +58,13 @@ export default function Home({ categories, onViewAll, onOpenPiece, onOpenPieces 
             <>
               <div className="weather-tag__reading">
                 <WeatherIcon kind={w.kind} night={w.isNight} width={118} label={w.description} />
-                <p className="weather-tag__temp">
-                  {Math.round(w.temperatureF)}°F/{Math.round(toCelsius(w.temperatureF))}°C
-                </p>
+                <div className="weather-tag__temp-row">
+                  <p className="weather-tag__temp">{inUnit(w.temperatureF, unit)}°{unit}</p>
+                  <UnitSwitch unit={unit} onChange={setUnit} />
+                </div>
                 <p className="weather-tag__place">{w.locationLabel}</p>
               </div>
-              {w.hourly?.length > 0 && <HourlyRow hours={w.hourly} />}
+              {w.hourly?.length > 0 && <HourlyRow hours={w.hourly} unit={unit} />}
               <p className="weather-tag__advice">{adviceFor(w).sentence}</p>
             </>
           )
@@ -168,11 +171,23 @@ function ZipDialog({ ref, currentZip, onSave, onClose }: {
   )
 }
 
+/** A two-way switch between °F and °C; tapping anywhere on it flips the unit. */
+function UnitSwitch({ unit, onChange }: { unit: TempUnit; onChange: (u: TempUnit) => void }) {
+  return (
+    <button type="button" className="unit-switch" role="switch" aria-checked={unit === 'C'}
+      aria-label={`Show temperatures in ${unit === 'F' ? 'Celsius' : 'Fahrenheit'}`}
+      onClick={() => onChange(unit === 'F' ? 'C' : 'F')}>
+      <span className={unit === 'F' ? 'unit-switch__on' : ''}>°F</span>
+      <span className={unit === 'C' ? 'unit-switch__on' : ''}>°C</span>
+    </button>
+  )
+}
+
 /** "3 PM", "12 AM" — the hour at the weather's location. */
 const hourLabel = (h: number) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`
 
 /** The next few forecast points, every 3 hours. Rain/snow chance shows from 30%. */
-function HourlyRow({ hours }: { hours: HourlyForecast[] }) {
+function HourlyRow({ hours, unit }: { hours: HourlyForecast[]; unit: TempUnit }) {
   return (
     <ol className="hourly" aria-label="Next few hours">
       {hours.map(h => {
@@ -181,7 +196,7 @@ function HourlyRow({ hours }: { hours: HourlyForecast[] }) {
           <li key={h.hour} className="hourly__slot">
             <span className="hourly__time">{hourLabel(h.hour)}</span>
             <WeatherIcon kind={h.kind} night={h.isNight} width={30} />
-            <span className="hourly__temp">{Math.round(h.temperatureF)}°</span>
+            <span className="hourly__temp">{inUnit(h.temperatureF, unit)}°</span>
             <span className="hourly__rain">{rain >= 30 ? `${rain}% rain` : ''}</span>
           </li>
         )

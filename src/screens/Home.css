@@ -40,6 +40,41 @@
   text-transform: uppercase;
 }
 
+.weather-tag__temp-row {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.weather-tag__temp-row .weather-tag__temp { margin: 0; }
+
+/* °F / °C switch: the chosen unit is the filled half. */
+.unit-switch {
+  display: inline-flex;
+  padding: 2px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.unit-switch span {
+  min-width: 36px;
+  padding: 7px 8px;
+  border-radius: 999px;
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.unit-switch .unit-switch__on {
+  background: var(--color-ink);
+  color: var(--color-tag);
+}
+
 .weather-tag__place {
   margin: 7px 0 0;
   color: var(--color-text);
