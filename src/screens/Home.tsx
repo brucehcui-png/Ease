@@ -43,10 +43,13 @@ export default function Home({ categories, onViewAll, onOpenPiece, onOpenPieces 
 
   return (
     <main className="home">
-      <header className="screen-header">
+      <header className="screen-header screen-header--wide">
         <IconButton icon="location" label="Change location" active={zipOpen} onClick={openZip} />
         <h1 className="screen-header__title">Today’s weather</h1>
-        <IconButton icon="search" label="Search wardrobe" onClick={openSearch} />
+        <div className="screen-header__end">
+          <IconButton icon="wardrobe" label="My wardrobe" onClick={onViewAll} />
+          <IconButton icon="search" label="Search wardrobe" onClick={openSearch} />
+        </div>
       </header>
 
       <section className="weather-tag" aria-live="polite">
@@ -117,7 +120,6 @@ export default function Home({ categories, onViewAll, onOpenPiece, onOpenPieces 
             </li>
           ))}
         </ul>
-        {outfit?.note && <p className="outfit__note">{outfit.note}</p>}
       </section>
 
       <ZipDialog ref={zipDialog} currentZip={zip} onSave={setZip} onClose={() => setZipOpen(false)} />
@@ -134,9 +136,7 @@ function OutfitTile({ item, onOpen }: { item: OutfitItem; onOpen: () => void }) 
     <button className={`outfit__tile${photo ? ' outfit__tile--photo' : ''}`} aria-label={item.label} onClick={onOpen}>
       {photo
         ? <img src={photo} alt="" />
-        : art && size
-          ? <img src={art.src} width={size.width} height={size.height} alt="" />
-          : <span className="outfit__tile-name">{item.label}</span>}
+        : art && size && <img src={art.src} width={size.width} height={size.height} alt="" />}
     </button>
   )
 }
