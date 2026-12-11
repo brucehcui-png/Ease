@@ -25,6 +25,7 @@ function Screen({ route, navigate, back }: ReturnType<typeof useRouter>) {
     navigate({ name: 'category', id }, opts)
   const openPieces = (id: string, opts?: { replace?: boolean }) =>
     navigate({ name: 'pieces', id }, opts)
+  const openWardrobe = () => navigate({ name: 'wardrobe' })
 
   switch (route.name) {
     case 'search':
@@ -52,18 +53,18 @@ function Screen({ route, navigate, back }: ReturnType<typeof useRouter>) {
 
       if (route.name === 'category') return (
         <CategoryDetail category={category} categories={categories} onAddCategory={addCategory}
-          onOpenCategory={openCategory} onOpenDetails={() => openPieces(category.id)}
+          onOpenCategory={openCategory} onOpenWardrobe={openWardrobe} onOpenDetails={() => openPieces(category.id)}
           onBack={() => back({ name: 'wardrobe' })} />
       )
       if (route.name === 'pieces') return (
         <Pieces key={category.id} category={category} categories={categories} onAddCategory={addCategory}
-          onOpenPieces={openPieces} onOpenPiece={openPiece}
+          onOpenPieces={openPieces} onOpenPiece={openPiece} onOpenWardrobe={openWardrobe}
           onBack={() => back({ name: 'category', id: category.id })} />
       )
       return (
         <PieceDetail key={category.id} category={category} pieceId={route.pieceId} categories={categories}
           showDetails={!!route.details}
-          onAddCategory={addCategory} onOpenPiece={openPiece} onOpenPieces={openPieces}
+          onAddCategory={addCategory} onOpenPiece={openPiece} onOpenPieces={openPieces} onOpenWardrobe={openWardrobe}
           onOpenDetails={() => navigate({ name: 'piece', id: category.id, pieceId: route.pieceId, details: true })}
           onCloseDetails={() => back({ name: 'piece', id: category.id, pieceId: route.pieceId })}
           onMissing={() => navigate({ name: 'pieces', id: category.id }, { replace: true })}

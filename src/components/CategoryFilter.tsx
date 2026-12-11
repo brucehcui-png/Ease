@@ -3,12 +3,16 @@ import type { Category } from '../wardrobe/categories'
 import './Dialog.css'
 import './CategoryFilter.css'
 
-/** Figma frame 83:944: every category as a pill, plus "Add". Picking one opens it. */
-export default function CategoryFilter({ categories, currentId, onPick, onAdd }: {
+/**
+ * Figma frame 83:944: "All" (the whole wardrobe) first, then every category as a pill,
+ * plus "Add". Picking one opens it.
+ */
+export default function CategoryFilter({ categories, currentId, onPick, onPickAll, onAdd }: {
   categories: Category[]
-  /** Category whose page is showing, highlighted in the list. */
+  /** Category whose page is showing, highlighted in the list. None means the whole wardrobe. */
   currentId?: string
   onPick: (id: string) => void
+  onPickAll: () => void
   onAdd: (label: string) => Category | null
 }) {
   const addDialog = useRef<HTMLDialogElement>(null)
@@ -16,6 +20,12 @@ export default function CategoryFilter({ categories, currentId, onPick, onAdd }:
   return (
     <>
       <ul id="category-filter" className="filter-list" aria-label="Categories">
+        <li>
+          <button className={`filter-pill${currentId ? '' : ' is-selected'}`}
+            aria-current={currentId ? undefined : 'page'} onClick={onPickAll}>
+            All
+          </button>
+        </li>
         {categories.map(c => (
           <li key={c.id}>
             <button className={`filter-pill${c.id === currentId ? ' is-selected' : ''}`}

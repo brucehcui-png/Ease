@@ -6,11 +6,12 @@ import WardrobeHeader from '../components/WardrobeHeader'
 import { similarTo, type Category } from '../wardrobe/categories'
 
 /** Figma frame 83:1235: a category's tag shown large, with similar categories below. */
-export default function CategoryDetail({ category, categories, onAddCategory, onOpenCategory, onBack, onOpenDetails }: {
+export default function CategoryDetail({ category, categories, onAddCategory, onOpenCategory, onOpenWardrobe, onBack, onOpenDetails }: {
   category: Category
   categories: Category[]
   onAddCategory: (label: string) => Category | null
   onOpenCategory: (id: string, opts?: { replace?: boolean }) => void
+  onOpenWardrobe: () => void
   onBack: () => void
   onOpenDetails: () => void
 }) {
@@ -23,7 +24,8 @@ export default function CategoryDetail({ category, categories, onAddCategory, on
 
       {filterOpen ? (
         <CategoryFilter categories={categories} currentId={category.id} onAdd={onAddCategory}
-          onPick={id => { setFilterOpen(false); if (id !== category.id) onOpenCategory(id, { replace: true }) }} />
+          onPick={id => { setFilterOpen(false); if (id !== category.id) onOpenCategory(id, { replace: true }) }}
+          onPickAll={onOpenWardrobe} />
       ) : (
         <>
           <BigTag label={category.label} illustration={category.illustration}

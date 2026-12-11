@@ -19,7 +19,8 @@ export default function Wardrobe({ categories, onAddCategory, onOpenCategory, on
         onBack={onBack} onToggleFilter={() => setFilterOpen(o => !o)} />
 
       {filterOpen ? (
-        <CategoryFilter categories={categories} onPick={onOpenCategory} onAdd={onAddCategory} />
+        <CategoryFilter categories={categories} onPick={onOpenCategory} onAdd={onAddCategory}
+          onPickAll={() => setFilterOpen(false)} />
       ) : (
         <ul className="tag-grid">
           {categories.map(c => (

@@ -13,7 +13,7 @@ import { usePieces } from '../wardrobe/pieces'
  */
 export default function PieceDetail({
   category, pieceId, categories, showDetails, onAddCategory, onOpenPiece, onOpenPieces,
-  onOpenDetails, onCloseDetails, onMissing, onBack,
+  onOpenDetails, onCloseDetails, onOpenWardrobe, onMissing, onBack,
 }: {
   category: Category
   pieceId: string
@@ -25,6 +25,7 @@ export default function PieceDetail({
   onAddCategory: (label: string) => Category | null
   onOpenPiece: (pieceId: string, opts?: { replace?: boolean }) => void
   onOpenPieces: (categoryId: string, opts?: { replace?: boolean }) => void
+  onOpenWardrobe: () => void
   /** The piece doesn't exist (e.g. deleted): leave this screen. */
   onMissing: () => void
   onBack: () => void
@@ -44,7 +45,8 @@ export default function PieceDetail({
 
       {filterOpen ? (
         <CategoryFilter categories={categories} currentId={category.id} onAdd={onAddCategory}
-          onPick={id => { setFilterOpen(false); onOpenPieces(id, { replace: true }) }} />
+          onPick={id => { setFilterOpen(false); onOpenPieces(id, { replace: true }) }}
+          onPickAll={onOpenWardrobe} />
       ) : (
         showDetails ? (
           <PieceDetailsCard piece={piece} transitionName={`piece-${piece.id}`} onClose={onCloseDetails}

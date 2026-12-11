@@ -13,12 +13,13 @@ import './Pieces.css'
  * then a "+" tag that adds the next numbered piece, then similar categories.
  * Photos are added per piece, from its Details.
  */
-export default function Pieces({ category, categories, onAddCategory, onOpenPieces, onOpenPiece, onBack }: {
+export default function Pieces({ category, categories, onAddCategory, onOpenPieces, onOpenPiece, onOpenWardrobe, onBack }: {
   category: Category
   categories: Category[]
   onAddCategory: (label: string) => Category | null
   onOpenPieces: (categoryId: string, opts?: { replace?: boolean }) => void
   onOpenPiece: (pieceId: string) => void
+  onOpenWardrobe: () => void
   onBack: () => void
 }) {
   const [filterOpen, setFilterOpen] = useState(false)
@@ -42,7 +43,8 @@ export default function Pieces({ category, categories, onAddCategory, onOpenPiec
       {filterOpen ? (
         <div className="pieces__inset">
           <CategoryFilter categories={categories} currentId={category.id} onAdd={onAddCategory}
-            onPick={id => { setFilterOpen(false); if (id !== category.id) onOpenPieces(id, { replace: true }) }} />
+            onPick={id => { setFilterOpen(false); if (id !== category.id) onOpenPieces(id, { replace: true }) }}
+            onPickAll={onOpenWardrobe} />
         </div>
       ) : (
         <>
