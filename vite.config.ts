@@ -3,6 +3,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { handleWeatherRequest, type WeatherSnapshot } from './api/weather.ts'
 import { handleOutfitRequest } from './api/outfit.ts'
+import { handleDetailsRequest } from './api/details.ts'
 
 /** Dev-only placeholder matching the Figma homepage. Never used in production. */
 const SAMPLE_WEATHER: WeatherSnapshot = {
@@ -19,7 +20,7 @@ const SAMPLE_WEATHER: WeatherSnapshot = {
   ],
 }
 
-/** Serves /api/weather and /api/outfit during `npm run dev`, the same way Vercel does in production. */
+/** Serves /api/weather, /api/outfit and /api/details during `npm run dev`, the same way Vercel does in production. */
 function localApi(apiKey: string | undefined, gemini: { key?: string; model?: string }): Plugin {
   return {
     name: 'ease-local-api',
@@ -48,6 +49,21 @@ function localApi(apiKey: string | undefined, gemini: { key?: string; model?: st
           body: req.method === 'POST' ? Buffer.concat(chunks) : undefined,
         })
         const response = await handleOutfitRequest(request, gemini.key, gemini.model || undefined)
+        res.statusCode = response.status
+        res.setHeader('Content-Type', 'application/json')
+        res.end(await response.text())
+      })
+
+      server.middlewares.use('/api/details', async (req, res) => {
+        // Reads a care label with Gemini; without GEMINI_API_KEY it answers 503 and the fields stay empty.
+        const chunks: Buffer[] = []
+        for await (const chunk of req) chunks.push(chunk as Buffer)
+        const request = new Request(new URL(req.originalUrl ?? req.url ?? '', 'http://localhost'), {
+          method: req.method,
+          headers: { 'Content-Type': 'application/json' },
+          body: req.method === 'POST' ? Buffer.concat(chunks) : undefined,
+        })
+        const response = await handleDetailsRequest(request, gemini.key, gemini.model || undefined)
         res.statusCode = response.status
         res.setHeader('Content-Type', 'application/json')
         res.end(await response.text())

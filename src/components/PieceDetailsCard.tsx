@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { fit } from '../wardrobe/categories'
+import { fit, type Illustration } from '../wardrobe/categories'
 import type { PieceChanges, PieceView } from '../wardrobe/pieces'
-import CameraSheet from './CameraSheet'
+import { readCareLabel } from '../wardrobe/readLabel'
 import IconButton from './IconButton'
+import PhotoFlow from './PhotoFlow'
 import './PieceDetailsCard.css'
 
 const ART_BOX = 244
@@ -11,16 +12,37 @@ const ART_BOX = 244
  * Figma frame 83:1622: the piece's tag opened up to show its details.
  * Material and care are typed straight into the card and saved when you leave
  * the field. The camera button opens a live camera in the app (any phone or
- * webcam) to replace the drawing with a photo of the real piece.
+ * webcam) to replace the drawing with a photo of the real piece, then offers to
+ * photograph the care label so Gemini can fill in Material and Care.
  */
-export default function PieceDetailsCard({ piece, transitionName, onClose, onSave, onPhoto }: {
+export default function PieceDetailsCard({ piece, guide, transitionName, onClose, onSave, onPhoto }: {
   piece: PieceView
+  /** Drawing whose outline guides the photo (the piece's own, or its category's); none for your own categories. */
+  guide?: Illustration | null
   transitionName: string
   onClose: () => void
   onSave: (changes: PieceChanges) => Promise<void>
   onPhoto: (file: File) => Promise<void>
 }) {
   const [cameraOpen, setCameraOpen] = useState(false)
+  const [reading, setReading] = useState(false)
+  const [piecePhoto, setPiecePhoto] = useState<File | null>(null)
+
+  /** Gemini reads the label; it only fills fields that are still empty, never what you typed. */
+  async function readLabel(label: File) {
+    setReading(true)
+    const found = await readCareLabel(label, piecePhoto ?? undefined)
+    setReading(false)
+    if (!found) return
+    const isEmpty = (id: string) => {
+      const input = document.getElementById(`details-${id}`) as HTMLInputElement | null
+      return !!input && !input.value.trim() && document.activeElement !== input
+    }
+    const changes: PieceChanges = {}
+    if (found.material && isEmpty('material')) changes.material = found.material
+    if (found.care && isEmpty('care')) changes.care = found.care
+    if (Object.keys(changes).length) await onSave(changes)
+  }
   const size = piece.illustration && fit(piece.illustration, ART_BOX, ART_BOX)
 
   return (
@@ -36,9 +58,11 @@ export default function PieceDetailsCard({ piece, transitionName, onClose, onSav
       </div>
 
       <dl className="details-card__fields">
-        <Field id="material" label="Material:" value={piece.material} placeholder="e.g. 100% wool"
+        <Field id="material" label="Material:" value={piece.material}
+          placeholder={reading ? 'Reading label…' : 'e.g. 100% wool'}
           onSave={material => onSave({ material })} />
-        <Field id="care" label="Care Instruction:" value={piece.care} placeholder="e.g. dry clean only"
+        <Field id="care" label="Care Instruction:" value={piece.care}
+          placeholder={reading ? 'Reading label…' : 'e.g. dry clean only'}
           onSave={care => onSave({ care })} />
       </dl>
 
@@ -46,8 +70,10 @@ export default function PieceDetailsCard({ piece, transitionName, onClose, onSav
         active={cameraOpen} onClick={() => setCameraOpen(true)} />
 
       {cameraOpen && (
-        <CameraSheet title={piece.name} onCancel={() => setCameraOpen(false)}
-          onCapture={async file => { await onPhoto(file); setCameraOpen(false) }} />
+        <PhotoFlow title={piece.name} guideSrc={guide?.src}
+          onClose={() => setCameraOpen(false)}
+          onPiecePhoto={async file => { await onPhoto(file); setPiecePhoto(file) }}
+          onLabelPhoto={readLabel} />
       )}
     </section>
   )
@@ -65,7 +91,7 @@ function Field({ id, label, value, placeholder, onSave }: {
     <div className="details-card__field">
       <dt><label htmlFor={inputId}>{label}</label></dt>
       <dd>
-        <input id={inputId} className="details-card__input" defaultValue={value ?? ''} placeholder={placeholder}
+        <input key={value ?? ''} id={inputId} className="details-card__input" defaultValue={value ?? ''} placeholder={placeholder}
           autoComplete="off" enterKeyHint="done"
           onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
           onBlur={e => { const v = e.currentTarget.value.trim(); if (v !== (value ?? '')) onSave(v) }} />

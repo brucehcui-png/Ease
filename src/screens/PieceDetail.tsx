@@ -55,7 +55,8 @@ export default function PieceDetail({
           onPickAll={onOpenWardrobe} />
       ) : (
         showDetails ? (
-          <PieceDetailsCard piece={piece} transitionName={`piece-${piece.id}`} onClose={onCloseDetails}
+          <PieceDetailsCard piece={piece}
+            guide={piece.art ? piece.illustration : category.custom ? null : category.illustration} transitionName={`piece-${piece.id}`} onClose={onCloseDetails}
             onSave={changes => updatePiece(piece.id, changes)} onPhoto={file => replacePhoto(piece.id, file)} />
         ) : <>
           <BigTag kind={isDonated ? 'donated' : 'piece'} label={piece.name}

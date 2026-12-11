@@ -16,8 +16,14 @@ const canUseLiveCamera = () =>
  * desktop webcams. If the camera can't be opened (permission denied, no
  * camera), it offers the phone's own photo picker instead.
  */
-export default function CameraSheet({ title, onCapture, onCancel }: {
+export default function CameraSheet({ title, hint, guide, corners, onCapture, onCancel }: {
   title: string
+  /** A line of instructions under the title, e.g. what to photograph. */
+  hint?: string
+  /** An outline drawn over the live view to line the photo up with. */
+  guide?: string | null
+  /** Corner marks showing the area to fill, when there's no outline to follow. */
+  corners?: boolean
   onCapture: (file: File) => Promise<void>
   onCancel: () => void
 }) {
@@ -119,9 +125,17 @@ export default function CameraSheet({ title, onCapture, onCancel }: {
           : <span className="camera__spacer" />}
       </div>
 
+      {hint && <p className="camera__hint">{hint}</p>}
+
       <div className="camera__frame">
         <video ref={video} className={`camera__video${facing === 'user' ? ' is-mirrored' : ''}`}
           playsInline muted autoPlay hidden={status !== 'live' && status !== 'starting'} />
+        {guide && (status === 'live' || status === 'starting') && (
+          <img className="camera__guide" src={guide} alt="" />
+        )}
+        {corners && (status === 'live' || status === 'starting') && (
+          <div className="camera__corners" aria-hidden="true"><span /><span /><span /><span /></div>
+        )}
         {shot && <img className="camera__shot" src={shot.url} alt="The photo you just took" />}
         {status === 'starting' && <p className="camera__note">Opening camera…</p>}
         {status === 'unavailable' && <p className="camera__note">{problem}</p>}

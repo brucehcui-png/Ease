@@ -228,14 +228,19 @@ export function usePieces(category: Category) {
   }, [category, all])
 
   /** Save edits to text fields (material, care…). */
+  // Latest list, for saves that finish after other edits (e.g. a care label read while you typed).
+  const latest = useRef(all)
+  useEffect(() => { latest.current = all }, [all])
+
   const updatePiece = useCallback(async (id: string, changes: PieceChanges) => {
-    const current = pieces?.find(p => p.id === id)
+    const current = latest.current?.find(p => p.id === id)
     if (!current) return
     const { photoUrl: url, illustration, ...stored } = current
     const next: Piece = { ...stored, ...changes }
+    latest.current = latest.current?.map(p => (p.id === id ? { ...next, photoUrl: url, illustration } : p)) ?? null
     await put(STORES.pieces, next)
-    setPieces(list => list?.map(p => (p.id === id ? { ...next, photoUrl: url, illustration } : p)) ?? null)
-  }, [pieces])
+    setPieces(list => list?.map(p => (p.id === id ? { ...p, ...changes } : p)) ?? null)
+  }, [])
 
   /** Replace a piece's picture with a new photo (e.g. from the camera button). */
   const replacePhoto = useCallback(async (id: string, file: File) => {
