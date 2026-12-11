@@ -62,7 +62,7 @@ export function localDay(now = new Date()) {
  * A matching set for today's weather, one piece per part (outer layer, top,
  * bottom), picked from the user's own pieces. Each day — or each `shuffle` —
  * rotates to different pieces. Parts the user owns nothing for show the
- * category's drawing instead.
+ * category's drawing instead (left out if the user deleted those categories).
  */
 export function outfitFor(
   weather: WeatherSnapshot,
@@ -77,18 +77,21 @@ export function outfitFor(
   if (weather.feelsLikeF >= 58 && (day + shuffle) % 2 === 1 && pieces.some(p => p.categoryId === 'dresses')) {
     slots = [...slots.filter(s => s.role === 'outer'), dress]
   }
-  return slots.map((slot, i) => {
+  return slots.flatMap((slot, i): OutfitItem[] => {
     const group = slot.groups.find(g => pieces.some(p => g.includes(p.categoryId)))
     const pool = group ? pieces.filter(p => group.includes(p.categoryId)) : []
     if (pool.length) {
       // Every part moves on one piece a day, so everything gets worn in turn.
       const piece = pool[(day + shuffle + i) % pool.length]
-      return { role: slot.role, categoryId: piece.categoryId, piece, label: piece.name }
+      return [{ role: slot.role, categoryId: piece.categoryId, piece, label: piece.name }]
     }
-    const category = categories.find(c => c.id === slot.groups[0][0])!
-    return {
+    // Nothing to wear for this part: show the first of its categories the user still has.
+    // If they deleted all of them, leave the part out.
+    const category = slot.groups.flat().map(id => categories.find(c => c.id === id)).find(c => !!c)
+    if (!category) return []
+    return [{
       role: slot.role, categoryId: category.id, piece: null,
       illustration: category.illustration ?? undefined, label: category.label,
-    }
+    }]
   })
 }

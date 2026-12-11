@@ -76,7 +76,10 @@ export default function LaunchSplash({ onDone }: { onDone: () => void }) {
           }}>
             {[outBox, inBox].map((box, j) => (
               <svg key={j} ref={el => { box.current[r] = el }} viewBox={`${WIN_X} ${y0} ${WIN_W} ${y1 - y0}`}>
-                <path ref={el => { (j ? inRefs : outRefs).current[r] = el }} />
+                {/* The first letters are drawn straight away, so the first frame isn't empty doors.
+                    The incoming row starts blank; the animation fills it in. */}
+                <path ref={el => { (j ? inRefs : outRefs).current[r] = el }}
+                  d={j ? undefined : rowPath(SEQUENCE[0], r)} />
               </svg>
             ))}
           </div>

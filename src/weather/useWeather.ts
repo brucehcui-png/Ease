@@ -91,11 +91,14 @@ export function useWeather() {
       const last = readCoords()
       if (last) {
         // Show the last place first, then move if the phone is somewhere else now.
-        await show({ ...last })
+        // If the last place won't load, still try where the phone is now before giving up.
+        const shownLast = await show({ ...last }).then(() => true, () => false)
         const now = await currentPosition().catch(() => null)
-        if (now && !near(now, last)) {
+        if (now && (!shownLast || !near(now, last))) {
           writeCoords(now)
           await show({ ...now })
+        } else if (!shownLast) {
+          await show({ ...last })
         }
         return
       }

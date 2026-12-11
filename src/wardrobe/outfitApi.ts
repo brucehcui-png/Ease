@@ -3,6 +3,8 @@
 /** One piece as the app describes it. */
 export interface OutfitPieceInput {
   id: string
+  /** The category's id ("dresses"), which stays the same when the user renames the category. */
+  categoryId?: string
   category: string
   name: string
   /** What the placeholder drawing shows, e.g. "camel double-breasted peacoat". */

@@ -52,6 +52,7 @@ async function askStylist(w: WeatherSnapshot, pieces: PieceView[], categories: C
   const label = (id: string) => categories.find(c => c.id === id)?.label ?? id
   const input: OutfitPieceInput[] = await Promise.all(pieces.map(async p => ({
     id: p.id,
+    categoryId: p.categoryId,
     category: label(p.categoryId),
     name: p.name,
     look: p.photo ? undefined : p.illustration?.look,

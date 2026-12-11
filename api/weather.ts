@@ -129,7 +129,8 @@ export async function fetchWeather(lat: number, lon: number, apiKey: string, kno
     precipitationChance: e.pop ?? 0,
   }))
 
-  const wet = today.find(e => (e.pop ?? 0) >= 0.4 || isWet(kindFromId(e.weather[0]?.id ?? 800)))
+  // Only slots from now on: the start hour should never be a time that has already passed.
+  const wet = today.find(e => e.dt * 1000 >= now && ((e.pop ?? 0) >= 0.4 || isWet(kindFromId(e.weather[0]?.id ?? 800))))
   const cond = c.weather[0]
 
   return {

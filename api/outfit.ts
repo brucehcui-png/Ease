@@ -128,8 +128,9 @@ export async function handleOutfitRequest(request: Request, apiKey: string | und
   const reply = findReply(await upstream.json().catch(() => null))
   const known = new Set(pieces.map(p => p.id))
   const pieceIds = [...new Set(reply?.pieceIds.filter(id => known.has(id)) ?? [])].slice(0, 4)
-  // One piece is only a whole outfit when it's a dress (or jumpsuit, romper…).
-  const isDress = (id: string) => /dress/i.test(pieces.find(p => p.id === id)?.category ?? '')
+  // One piece is only a whole outfit when it's a dress (or jumpsuit, romper…). Checked by the
+  // category's id, not its name, since the user can rename categories ("Dress shirts" isn't one).
+  const isDress = (id: string) => pieces.find(p => p.id === id)?.categoryId === 'dresses'
   if (pieceIds.length < 2 && !pieceIds.some(isDress)) return json({ error: 'Could not put an outfit together right now' }, 502)
   return json({ pieceIds, note: typeof reply?.note === 'string' ? reply.note.slice(0, 200) : '' } satisfies OutfitResponse)
 }
